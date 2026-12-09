@@ -188,7 +188,7 @@
         @media print {
             @page { size: A5 landscape; margin: 0; }
             body { background: #FFFFFF !important; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            #app-shell, .no-print { display: none !important; }
+            #app-shell, #previewModal, #toastNotification, .no-print { display: none !important; }
             #pdf-capture-stage {
                 position: static !important;
                 z-index: 9999 !important;
@@ -204,8 +204,14 @@
     <!-- Loading Overlay -->
     <div id="downloadOverlay" class="hidden fixed inset-0 z-[9999] bg-[#0D1B3E]/90 flex flex-col items-center justify-center text-white backdrop-blur-md">
         <div class="w-16 h-16 rounded-full border-4 border-[#FFC830]/30 border-t-[#FFC830] animate-spin mb-4"></div>
-        <h2 id="overlay-title" class="text-2xl font-extrabold tracking-tight text-[#FFC830]">กำลังสร้างใบนัด PDF...</h2>
+        <h2 id="overlay-title" class="text-2xl font-extrabold tracking-tight text-[#FFC830]">กำลังสร้างตัวอย่างใบนัด...</h2>
         <p class="text-white/80 text-sm mt-1">โรงพยาบาลคอนสาร • มาตรฐาน A5 แนวนอน</p>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10000] bg-[#0D1B3E] text-[#FFC830] border border-[#FFC830]/40 px-5 py-3 rounded-full shadow-2xl text-xs font-extrabold flex items-center gap-2 animate-enter">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">ดำเนินการเรียบร้อย</span>
     </div>
 
     <!-- OPAQUE APP SHELL -->
@@ -231,7 +237,7 @@
                     </div>
                 </div>
 
-                <!-- Desktop Horizontal Pill Navigation (Prevents Bottom Bar Overlap on PC) -->
+                <!-- Desktop Horizontal Pill Navigation -->
                 <nav class="hidden lg:flex items-center bg-white/10 p-1 rounded-full border border-white/10">
                     <button id="desk-nav-rabies" onclick="switchTab('rabies')" class="desk-nav-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#FFC830] text-[#0D1B3E] transition-all flex items-center gap-2">
                         <i class="fa-solid fa-syringe"></i> ใบนัด Rabies (SPEEDA™)
@@ -263,7 +269,7 @@
         <!-- Main Responsive 12-Column Grid Workspace -->
         <main class="no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
-            <!-- Left Column (Sticky on Desktop so Patient Form + Hero Stay Visible Together) -->
+            <!-- Left Column (Sticky on Desktop) -->
             <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
                 
                 <!-- Hero Blueprint Card -->
@@ -298,8 +304,8 @@
                             <div class="text-[10px] uppercase tracking-wider text-white/60 font-bold">แผนการฉีด / นัดถัดไป</div>
                             <div class="text-sm font-extrabold text-[#FFC830]" id="hero-summary-pill">4 เข็ม • เริ่มวันนี้</div>
                         </div>
-                        <button id="hero-quick-print-btn" onclick="downloadPDF()" class="bg-[#FFC830] hover:bg-[#F5A200] text-[#0D1B3E] font-extrabold text-xs px-4 py-2.5 rounded-full shadow-md transition-all active:scale-95 flex items-center gap-2">
-                            <span>ออกใบนัด PDF</span>
+                        <button id="hero-quick-print-btn" onclick="openAppointmentSlipModal()" class="bg-[#FFC830] hover:bg-[#F5A200] text-[#0D1B3E] font-extrabold text-xs px-4 py-2.5 rounded-full shadow-md transition-all active:scale-95 flex items-center gap-2">
+                            <span>ออกใบนัด</span>
                             <span class="w-5 h-5 rounded-full bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center text-[10px]">
                                 <i class="fa-solid fa-arrow-right"></i>
                             </span>
@@ -400,30 +406,42 @@
                             </div>
                         </div>
 
-                        <!-- Mapped Route Timeline -->
-                        <div class="mt-5 p-4 rounded-2xl navy-blueprint text-white">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC830]">
-                                    <i class="fa-solid fa-route mr-1"></i> เส้นทางนัดหมายฉีดวัคซีน SPEEDA™
+                        <!-- Mapped Route Timeline (Upgraded High-Contrast Clear Dates) -->
+                        <div class="mt-5 p-4 sm:p-5 rounded-2xl navy-blueprint text-white shadow-inner">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC830] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-route"></i> เส้นทางนัดหมายฉีดวัคซีน SPEEDA™
                                 </span>
-                                <span id="rv-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full text-white">
+                                <span id="rv-instructions" class="text-xs font-extrabold bg-white text-[#0D1B3E] px-3 py-1 rounded-full shadow-xs">
                                     วิธีฉีด: -
                                 </span>
                             </div>
-                            <div id="rv-schedule-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                            <div id="rv-schedule-chips" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
                         </div>
 
-                        <!-- Future Immunity Accordion -->
-                        <details class="mt-3 group">
-                            <summary class="list-none cursor-pointer flex items-center justify-between text-xs font-bold text-[#0D1B3E]/70 hover:text-[#0D1B3E] px-2 py-1.5">
-                                <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-[#F5A200]"></i> คำแนะนำภูมิคุ้มกันและการถูกกัดซ้ำในอนาคต</span>
-                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform group-open:rotate-180"></i>
-                            </summary>
-                            <div class="mt-2 p-3.5 rounded-2xl bg-[#FFFDF4] border border-[#F5A200]/40 text-xs text-[#0D1B3E] space-y-1 leading-relaxed">
-                                <p>• เมื่อรับวัคซีนครบชุด ร่างกายจะมีภูมิคุ้มกันความจำไปตลอดชีวิต <strong>หากถูกกัดซ้ำไม่ต้องฉีดเซรุ่ม (RIG) อีก</strong></p>
-                                <p>• ถูกกัดซ้ำ <strong>ภายใน 6 เดือน</strong>: ฉีดกระตุ้น 1 เข็ม (Day 0) | <strong>เกิน 6 เดือน</strong>: ฉีดกระตุ้น 2 เข็ม (Day 0, 3)</p>
+                        <!-- Always-Visible Future Immunity Advice Box (No Expand Needed) -->
+                        <div class="mt-4 p-4 rounded-2xl bg-[#FFFDF4] border-2 border-[#F5A200]/45 text-[#0D1B3E]">
+                            <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0D1B3E] mb-2">
+                                <span class="w-6 h-6 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </span>
+                                คำแนะนำภูมิคุ้มกันและการถูกกัดซ้ำในอนาคต
                             </div>
-                        </details>
+                            <ul class="space-y-1.5 text-xs text-[#0D1B3E]/90 leading-relaxed pl-1">
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 shrink-0"></i>
+                                    <span>เมื่อรับวัคซีนครบชุด ร่างกายจะมีภูมิคุ้มกันความจำไปตลอดชีวิต <strong class="text-red-700 underline">หากถูกกัดซ้ำไม่ต้องฉีดเซรุ่ม (RIG) อีก</strong></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-bolt text-[#F5A200] mt-0.5 shrink-0"></i>
+                                    <span>ถูกกัดซ้ำ <strong>ภายใน 6 เดือน</strong>: ฉีดวัคซีนกระตุ้นเพียง <strong>1 เข็ม (Day 0)</strong></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-repeat text-[#0D1B3E] mt-0.5 shrink-0"></i>
+                                    <span>ถูกกัดซ้ำ <strong>เกิน 6 เดือน</strong>: ฉีดวัคซีนกระตุ้น <strong>2 เข็ม (Day 0 และ Day 3)</strong></span>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
 
                     <!-- ERIG Serum Calculator Card -->
@@ -487,12 +505,12 @@
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl navy-blueprint text-white">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="p-4 sm:p-5 rounded-2xl navy-blueprint text-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                                 <span class="text-xs font-extrabold text-[#FFC830]">เส้นทางนัดหมาย dT</span>
-                                <span id="dt-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">วิธีฉีด: -</span>
+                                <span id="dt-instructions" class="text-xs font-extrabold bg-white text-[#0D1B3E] px-3 py-1 rounded-full">วิธีฉีด: -</span>
                             </div>
-                            <div id="dt-schedule-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                            <div id="dt-schedule-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                         </div>
                     </div>
                 </div>
@@ -519,12 +537,12 @@
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl navy-blueprint text-white">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="p-4 sm:p-5 rounded-2xl navy-blueprint text-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                                 <span class="text-xs font-extrabold text-[#FFC830]">เส้นทางนัดหมาย HBV</span>
-                                <span id="hbv-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">วิธีฉีด: -</span>
+                                <span id="hbv-instructions" class="text-xs font-extrabold bg-white text-[#0D1B3E] px-3 py-1 rounded-full">วิธีฉีด: -</span>
                             </div>
-                            <div id="hbv-schedule-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                            <div id="hbv-schedule-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                         </div>
                     </div>
                 </div>
@@ -586,7 +604,7 @@
                                     </span>
                                     <span>
                                         <span class="block text-sm font-extrabold text-[#0D1B3E]">พิมพ์ Rabies + dT คู่กัน</span>
-                                        <span class="block text-[11px] text-[#0D1B3E]/60 mt-0.5">รวม 2 ใบนัดในไฟล์ PDF เดียว</span>
+                                        <span class="block text-[11px] text-[#0D1B3E]/60 mt-0.5">รวม 2 ใบนัดในชุดเดียวกัน</span>
                                     </span>
                                 </span>
                                 <input type="checkbox" id="chk-printBoth" class="w-5 h-5 accent-[#0D1B3E] rounded mt-1 cursor-pointer">
@@ -594,25 +612,13 @@
                         </div>
                     </div>
 
-                    <!-- Action Buttons -->
-                    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleLivePreviewModal()" class="px-4 py-3 rounded-full bg-[#FFFDF4] border border-[#0D1B3E]/20 hover:border-[#0D1B3E] text-[#0D1B3E] text-xs font-extrabold transition-colors flex items-center gap-1.5">
-                                <i class="fa-regular fa-eye"></i> ดูตัวอย่าง
-                            </button>
-                            <button type="button" onclick="downloadPNG()" class="px-4 py-3 rounded-full bg-[#FFFDF4] border border-[#0D1B3E]/20 hover:border-[#0D1B3E] text-[#0D1B3E] text-xs font-extrabold transition-colors flex items-center gap-1.5">
-                                <i class="fa-regular fa-image"></i> บันทึกภาพ PNG
-                            </button>
-                        </div>
-
-                        <div class="flex items-center gap-2 flex-grow sm:flex-grow-0 justify-end">
-                            <button type="button" onclick="directBrowserPrint()" class="px-4 py-3 rounded-full bg-white border-2 border-[#0D1B3E] text-[#0D1B3E] hover:bg-[#FFFDF4] text-xs font-extrabold transition-all flex items-center gap-1.5">
-                                <i class="fa-solid fa-print"></i> พิมพ์ตรง
-                            </button>
-                            <button type="button" onclick="downloadPDF()" class="px-6 py-3.5 rounded-full bg-[#0D1B3E] hover:bg-[#162959] text-[#FFC830] text-xs font-extrabold shadow-lg transition-all active:scale-95 flex items-center gap-2">
-                                <i class="fa-solid fa-file-pdf"></i> <span>ดาวน์โหลด PDF</span>
-                            </button>
-                        </div>
+                    <!-- Primary Action Button: Opens Rendered Preview with Download / Share / Print -->
+                    <div class="pt-1">
+                        <button type="button" onclick="openAppointmentSlipModal()" class="w-full py-4 px-6 rounded-2xl bg-[#0D1B3E] hover:bg-[#162959] text-[#FFC830] text-sm font-extrabold shadow-xl transition-all active:scale-[0.99] flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-id-card text-lg"></i>
+                            <span>ออกใบนัด (แสดงตัวอย่าง • ดาวน์โหลด • แชร์ • สั่งปรินท์)</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -766,7 +772,7 @@
             </div>
         </main>
 
-        <!-- Mobile/Tablet Only Floating Bottom Navigator (Hidden on Desktop lg:hidden) -->
+        <!-- Mobile/Tablet Only Floating Bottom Navigator -->
         <nav class="no-print lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-md bg-[#0D1B3E]/95 backdrop-blur-xl border border-white/15 rounded-[32px] px-3 py-2 shadow-[0_16px_36px_-6px_rgba(13,27,62,0.45)] flex items-center justify-between">
             
             <button id="nav-rabies" onclick="switchTab('rabies')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-[#FFC830] transition-all">
@@ -779,8 +785,8 @@
                 <span class="text-[10px] font-semibold">Tetanus</span>
             </button>
 
-            <button onclick="downloadPDF()" title="ดาวน์โหลดใบนัด PDF" class="pulse-sun -mt-6 w-14 h-14 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform border-4 border-[#0D1B3E]">
-                <i class="fa-solid fa-file-pdf text-xl"></i>
+            <button onclick="openAppointmentSlipModal()" title="ออกใบนัด" class="pulse-sun -mt-6 w-14 h-14 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform border-4 border-[#0D1B3E]">
+                <i class="fa-solid fa-id-card text-xl"></i>
             </button>
 
             <button id="nav-hbv" onclick="switchTab('hbv')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-white/55 hover:text-white transition-all">
@@ -796,29 +802,48 @@
         </nav>
     </div>
 
-    <!-- Live Slip Preview Modal -->
-    <div id="previewModal" class="hidden fixed inset-0 z-[200] bg-[#0D1B3E]/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-enter">
-            <div class="px-6 py-4 bg-[#0D1B3E] text-white flex items-center justify-between">
-                <div>
-                    <h3 class="font-extrabold text-base text-[#FFC830]">ตัวอย่างใบนัดก่อนพิมพ์ (A5 แนวนอน)</h3>
-                    <p class="text-xs text-white/75">ตรวจสอบชื่อ-สกุล HN และวันที่นัดหมาย</p>
+    <!-- RENDERED IMAGE PREVIEW MODAL (DOWNLOAD / SHARE / PRINT) -->
+    <div id="previewModal" class="hidden fixed inset-0 z-[200] bg-[#0D1B3E]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl animate-enter border border-white/20">
+            
+            <!-- Modal Header -->
+            <div class="px-5 sm:px-6 py-4 bg-[#0D1B3E] text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center">
+                        <i class="fa-solid fa-file-invoice text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-sm sm:text-base text-[#FFC830]">ตัวอย่างใบนัดพร้อมใช้งาน (A5 แนวนอน)</h3>
+                        <p class="text-[11px] text-white/75">เลือก ดาวน์โหลดไฟล์, แชร์รูปภาพ หรือ สั่งปรินท์ ได้ทันที</p>
+                    </div>
                 </div>
-                <button onclick="toggleLivePreviewModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-[#FFC830] hover:text-[#0D1B3E] flex items-center justify-center text-white transition-colors">
+                <button onclick="closeAppointmentSlipModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-[#FFC830] hover:text-[#0D1B3E] flex items-center justify-center text-white transition-colors">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="modal-preview-body" class="p-6 overflow-auto bg-[#FFFDF4] flex flex-col items-center gap-4"></div>
-            <div class="px-6 py-4 border-t border-gray-200 flex flex-wrap justify-end gap-2.5 bg-white">
-                <button onclick="toggleLivePreviewModal(); downloadPNG();" class="px-4 py-2.5 rounded-full border border-[#0D1B3E] text-xs font-extrabold text-[#0D1B3E] hover:bg-[#FFFDF4]">
-                    <i class="fa-regular fa-image mr-1"></i> บันทึกภาพ PNG
-                </button>
-                <button onclick="directBrowserPrint()" class="px-5 py-2.5 rounded-full border border-[#0D1B3E] text-xs font-extrabold text-[#0D1B3E] hover:bg-[#FFFDF4]">
-                    <i class="fa-solid fa-print mr-1"></i> สั่งพิมพ์ตรง
-                </button>
-                <button onclick="toggleLivePreviewModal(); downloadPDF();" class="px-6 py-2.5 rounded-full bg-[#0D1B3E] text-[#FFC830] text-xs font-extrabold hover:bg-[#162959]">
-                    <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลด PDF
-                </button>
+
+            <!-- Rendered High-Res Slip Images Container -->
+            <div id="modal-preview-body" class="p-4 sm:p-6 overflow-y-auto bg-[#FFFDF4] flex flex-col items-center gap-5 flex-grow"></div>
+
+            <!-- Action Toolbar: Download PDF, Download PNG, Share, Print -->
+            <div class="px-4 sm:px-6 py-3.5 border-t border-gray-200 bg-white flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="saveRenderedPNGs()" class="px-4 py-2.5 rounded-full bg-[#FFFDF4] border-2 border-[#0D1B3E] text-xs font-extrabold text-[#0D1B3E] hover:bg-[#FFC830]/25 transition-colors flex items-center gap-1.5">
+                        <i class="fa-regular fa-image"></i> บันทึกรูป PNG
+                    </button>
+                    <button type="button" onclick="saveRenderedPDF()" class="px-4 py-2.5 rounded-full bg-[#FFFDF4] border-2 border-[#0D1B3E] text-xs font-extrabold text-[#0D1B3E] hover:bg-[#FFC830]/25 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf text-red-600"></i> ดาวน์โหลด PDF
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 flex-grow sm:flex-grow-0 justify-end">
+                    <button type="button" onclick="shareRenderedSlip()" class="px-5 py-2.5 rounded-full bg-[#FFC830] hover:bg-[#F5A200] text-[#0D1B3E] text-xs font-extrabold shadow-sm transition-all active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-solid fa-share-nodes"></i> แชร์ใบนัด
+                    </button>
+                    <button type="button" onclick="directBrowserPrint()" class="px-5 py-2.5 rounded-full bg-[#0D1B3E] hover:bg-[#162959] text-[#FFC830] text-xs font-extrabold shadow-md transition-all active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> สั่งปรินท์
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -842,7 +867,8 @@
             dtHistory: 'unknown',
             woundType: 'clean',
             hbvHistory: 'new',
-            selectedAgeFilter: 'all'
+            selectedAgeFilter: 'all',
+            renderedCanvases: []
         };
 
         const pediatricScheduleData = [
@@ -869,6 +895,13 @@
             return { se: 'ปวด บวม แดงบริเวณที่ฉีด หรือไข้ต่ำๆ', advice: 'ประคบเย็นบริเวณที่ฉีด ทานยาลดไข้เมื่อมีอาการ' };
         }
 
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('input-dayZero').value = state.patientInfo.dayZero;
             const todayThai = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -893,15 +926,14 @@
             calculateErig();
             document.getElementById('atb-result-box').classList.add('hidden');
             updatePatientInfo();
+            showToast('ล้างข้อมูลแบบฟอร์มเรียบร้อยแล้ว');
         }
 
         function switchTab(tabName) {
             state.activeTab = tabName;
 
             ['rabies', 'tetanus', 'hbv', 'pediatric'].forEach(t => {
-                // Mobile Bottom Nav
                 const btn = document.getElementById(`nav-${t}`);
-                // Desktop Top Nav
                 const deskBtn = document.getElementById(`desk-nav-${t}`);
                 const panel = document.getElementById(`tab-${t}-content`);
 
@@ -1062,17 +1094,39 @@
             const [y, m, d] = dateStr.split('-').map(Number);
             return new Date(y, m - 1, d);
         }
+        function getWeekdayThai(dateObj) {
+            if (!dateObj) return '';
+            return dateObj.toLocaleDateString('th-TH', { weekday: 'long' });
+        }
         function addDays(dateStr, days) {
             const d = parseLocalDate(dateStr);
             if (!d) return '-';
             d.setDate(d.getDate() + days);
             return d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
         }
+        function addDaysDetailed(dateStr, days) {
+            const d = parseLocalDate(dateStr);
+            if (!d) return { date: '-', weekday: '' };
+            d.setDate(d.getDate() + days);
+            return {
+                date: d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' }),
+                weekday: getWeekdayThai(d)
+            };
+        }
         function addMonths(dateStr, months) {
             const d = parseLocalDate(dateStr);
             if (!d) return '-';
             d.setMonth(d.getMonth() + months);
             return d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+        function addMonthsDetailed(dateStr, months) {
+            const d = parseLocalDate(dateStr);
+            if (!d) return { date: '-', weekday: '' };
+            d.setMonth(d.getMonth() + months);
+            return {
+                date: d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' }),
+                weekday: getWeekdayThai(d)
+            };
         }
         function formatDate(dateStr) {
             const d = parseLocalDate(dateStr);
@@ -1084,38 +1138,57 @@
             const d0 = state.patientInfo.dayZero;
             const h = state.rvHistory;
             if (h === 'none') {
+                const s0 = addDaysDetailed(d0, 0);
+                const s3 = addDaysDetailed(d0, 3);
+                const s7 = addDaysDetailed(d0, 7);
+                const s28 = addDaysDetailed(d0, 28);
                 return {
                     instructions: 'ฉีด 0.1 ml เข้าในหนัง (ID) x 2 จุด (ต้นแขนซ้าย-ขวา)',
                     schedule: [
-                        { day: 'Day 0', date: addDays(d0, 0), note: 'เข็มแรก' },
-                        { day: 'Day 3', date: addDays(d0, 3), note: 'เข็มที่ 2' },
-                        { day: 'Day 7', date: addDays(d0, 7), note: 'เข็มที่ 3' },
-                        { day: 'Day 28', date: addDays(d0, 28), note: 'เข็มที่ 4' }
+                        { day: 'Day 0', date: s0.date, weekday: s0.weekday, note: 'เข็มที่ 1 (วันนี้)' },
+                        { day: 'Day 3', date: s3.date, weekday: s3.weekday, note: 'เข็มที่ 2' },
+                        { day: 'Day 7', date: s7.date, weekday: s7.weekday, note: 'เข็มที่ 3' },
+                        { day: 'Day 28', date: s28.date, weekday: s28.weekday, note: 'เข็มที่ 4' }
                     ]
                 };
             } else if (h === 'less6m') {
+                const s0 = addDaysDetailed(d0, 0);
                 return {
                     instructions: 'ฉีดกระตุ้น 0.1 ml เข้าในหนัง (ID) x 1 จุด',
-                    schedule: [{ day: 'Day 0', date: addDays(d0, 0), note: 'Booster 1 เข็ม' }]
+                    schedule: [{ day: 'Day 0', date: s0.date, weekday: s0.weekday, note: 'Booster 1 เข็ม' }]
                 };
             }
+            const s0 = addDaysDetailed(d0, 0);
+            const s3 = addDaysDetailed(d0, 3);
             return {
                 instructions: 'ฉีดกระตุ้น 0.1 ml เข้าในหนัง (ID) x 1 จุด (2 วัน)',
                 schedule: [
-                    { day: 'Day 0', date: addDays(d0, 0), note: 'Booster 1' },
-                    { day: 'Day 3', date: addDays(d0, 3), note: 'Booster 2' }
+                    { day: 'Day 0', date: s0.date, weekday: s0.weekday, note: 'Booster เข็ม 1' },
+                    { day: 'Day 3', date: s3.date, weekday: s3.weekday, note: 'Booster เข็ม 2' }
                 ]
             };
         }
 
+        // High-Clarity Route Timeline Cards
         function renderPinChips(schedule) {
             return schedule.map((s, idx) => `
-                <div class="${idx === 0 ? 'bg-[#FFC830] text-[#0D1B3E]' : 'bg-white/10 text-white border border-white/15'} p-3 rounded-2xl relative">
-                    <div class="flex items-center justify-between text-[11px] font-extrabold opacity-80">
-                        <span>${s.day}</span>
-                        <i class="fa-solid fa-location-dot"></i>
+                <div class="${idx === 0
+                    ? 'bg-[#FFC830] text-[#0D1B3E] border-2 border-[#FFC830] shadow-md'
+                    : 'bg-white text-[#0D1B3E] border-2 border-white/90 shadow-sm'} p-3.5 rounded-2xl flex flex-col justify-between transition-transform hover:-translate-y-0.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md ${idx === 0 ? 'bg-[#0D1B3E] text-[#FFC830]' : 'bg-[#0D1B3E]/10 text-[#0D1B3E]'}">
+                            ${s.day}
+                        </span>
+                        <i class="fa-solid fa-location-dot text-sm ${idx === 0 ? 'text-[#0D1B3E]' : 'text-[#F5A200]'}"></i>
                     </div>
-                    <div class="text-xs font-extrabold mt-1">${s.date}</div>
+                    <div class="mt-2.5">
+                        <div class="text-[15px] sm:text-base font-extrabold leading-snug tracking-tight text-[#0D1B3E]">
+                            ${s.date}
+                        </div>
+                        <div class="text-[11px] font-bold mt-0.5 ${idx === 0 ? 'text-[#0D1B3E]/80' : 'text-[#0D1B3E]/60'}">
+                            ${s.weekday ? `${s.weekday} • ` : ''}${s.note || ''}
+                        </div>
+                    </div>
                 </div>
             `).join('');
         }
@@ -1151,23 +1224,27 @@
             const h = state.dtHistory;
             const w = state.woundType;
             if (h === 'unknown') {
+                const s1 = addDaysDetailed(d0, 0);
+                const s2 = addMonthsDetailed(d0, 1);
+                const s3 = addMonthsDetailed(d0, 7);
                 return {
                     instructions: `ฉีด 0.5 ml เข้ากล้ามเนื้อ (IM) ${w === 'dirty' ? '+ พิจารณาให้ TIG' : ''}`,
                     schedule: [
-                        { day: 'เข็มที่ 1', date: addDays(d0, 0), note: w === 'dirty' ? '+ TIG' : 'วันนี้' },
-                        { day: 'เข็มที่ 2', date: addMonths(d0, 1), note: 'ห่าง 1 เดือน' },
-                        { day: 'เข็มที่ 3', date: addMonths(d0, 7), note: 'ห่าง 6 เดือน' }
+                        { day: 'เข็มที่ 1', date: s1.date, weekday: s1.weekday, note: w === 'dirty' ? '+ TIG' : 'วันนี้' },
+                        { day: 'เข็มที่ 2', date: s2.date, weekday: s2.weekday, note: 'ห่าง 1 เดือน' },
+                        { day: 'เข็มที่ 3', date: s3.date, weekday: s3.weekday, note: 'ห่าง 6 เดือน' }
                     ]
                 };
             } else if (h === 'complete_more10' || (h === 'complete_more5_less10' && w === 'dirty')) {
+                const s1 = addDaysDetailed(d0, 0);
                 return {
                     instructions: 'ฉีดกระตุ้น 0.5 ml เข้ากล้ามเนื้อ (IM) x 1 เข็ม',
-                    schedule: [{ day: 'กระตุ้น 1 เข็ม', date: addDays(d0, 0), note: 'วันนี้' }]
+                    schedule: [{ day: 'กระตุ้น 1 เข็ม', date: s1.date, weekday: s1.weekday, note: 'วันนี้' }]
                 };
             }
             return {
                 instructions: 'ไม่ต้องฉีดวัคซีนกระตุ้น (ภูมิคุ้มกันยังเพียงพอ)',
-                schedule: [{ day: 'สถานะ', date: '-', note: 'ไม่ต้องฉีดวัคซีน' }]
+                schedule: [{ day: 'สถานะ', date: '-', weekday: '', note: 'ไม่ต้องฉีดวัคซีน' }]
             };
         }
 
@@ -1182,25 +1259,31 @@
             const h = state.hbvHistory;
             const inst = 'ฉีด 1.0 ml (ผู้ใหญ่) / 0.5 ml (เด็ก) เข้ากล้ามเนื้อต้นแขน (IM)';
             if (h === 'new') {
+                const s1 = addDaysDetailed(d0, 0);
+                const s2 = addMonthsDetailed(d0, 1);
+                const s3 = addMonthsDetailed(d0, 6);
                 return {
                     instructions: inst,
                     schedule: [
-                        { day: 'เข็มที่ 1 (0)', date: addDays(d0, 0), note: 'วันนี้' },
-                        { day: 'เข็มที่ 2 (1 ด.)', date: addMonths(d0, 1), note: 'ห่าง 1 เดือน' },
-                        { day: 'เข็มที่ 3 (6 ด.)', date: addMonths(d0, 6), note: 'ห่าง 6 เดือน' }
+                        { day: 'เข็มที่ 1 (0)', date: s1.date, weekday: s1.weekday, note: 'วันนี้' },
+                        { day: 'เข็มที่ 2 (1 ด.)', date: s2.date, weekday: s2.weekday, note: 'ห่าง 1 เดือน' },
+                        { day: 'เข็มที่ 3 (6 ด.)', date: s3.date, weekday: s3.weekday, note: 'ห่าง 6 เดือน' }
                     ]
                 };
             } else if (h === 'booster') {
+                const s1 = addDaysDetailed(d0, 0);
                 return {
                     instructions: inst,
-                    schedule: [{ day: 'Booster 1 เข็ม', date: addDays(d0, 0), note: 'วันนี้' }]
+                    schedule: [{ day: 'Booster 1 เข็ม', date: s1.date, weekday: s1.weekday, note: 'วันนี้' }]
                 };
             }
+            const s2 = addDaysDetailed(d0, 0);
+            const s3 = addMonthsDetailed(d0, 5);
             return {
                 instructions: inst,
                 schedule: [
-                    { day: 'เข็มที่ 2', date: addDays(d0, 0), note: 'วันนี้' },
-                    { day: 'เข็มที่ 3', date: addMonths(d0, 5), note: 'ห่างเข็ม 2 อีก 5 ด.' }
+                    { day: 'เข็มที่ 2', date: s2.date, weekday: s2.weekday, note: 'วันนี้' },
+                    { day: 'เข็มที่ 3', date: s3.date, weekday: s3.weekday, note: 'ห่างเข็ม 2 อีก 5 ด.' }
                 ]
             };
         }
@@ -1355,7 +1438,7 @@
             document.getElementById('reference-list').innerHTML = (refs[state.activeTab] || []).map(r => `<li>• ${r}</li>`).join('');
         }
 
-        // ================= A5 LANDSCAPE SLIP BUILDER (WITH SPEEDA™ HEADER) =================
+        // ================= A5 LANDSCAPE SLIP BUILDER =================
         function generatePrintHTML(type) {
             const isRabies = type === 'rabies';
             const isHBV = type === 'hbv';
@@ -1385,7 +1468,6 @@
                 <div class="slip-sheet" style="width: 794px; height: 559px; background: #FFFFFF; color: #000000; padding: 14px 20px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; display: flex; flex-direction: row; border: 1px solid #D1D5DB;">
                     <div style="display: flex; flex-direction: column; height: 100%; ${isWoundChecked ? 'width: 67%; padding-right: 16px; border-right: 1.5px dashed #6B7280;' : 'width: 100%;'}">
                         
-                        <!-- Header Section (Includes Official SPEEDA™ Card Title for Rabies) -->
                         ${isRabies ? `
                             <div style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 7px;">
                                 <div style="text-align: left;">
@@ -1442,7 +1524,7 @@
                                     ${schedule.map(item => `
                                         <tr style="height: 29px;">
                                             <td style="border: 1px solid #000000; padding: 2px 4px; font-weight: 700;">${item.day} ${item.note ? `<span style="font-size: 11px; font-weight: 400; display: block;">(${item.note})</span>` : ''}</td>
-                                            <td style="border: 1px solid #000000; padding: 2px 4px; font-weight: 600;">${item.date}</td>
+                                            <td style="border: 1px solid #000000; padding: 2px 4px; font-weight: 700;">${item.date}</td>
                                             <td style="border: 1px solid #000000; padding: 2px 4px;"></td>
                                             <td style="border: 1px solid #000000; padding: 2px 4px;"></td>
                                             <td style="border: 1px solid #000000; padding: 2px 4px;"></td>
@@ -1512,14 +1594,146 @@
             return { stage, pages, printBoth, activeType };
         }
 
-        function toggleLivePreviewModal() {
-            const modal = document.getElementById('previewModal');
-            if (modal.classList.contains('hidden')) {
+        // Open Modal & Render Real High-Res Slip Images Immediately
+        async function openAppointmentSlipModal() {
+            if (!window.html2canvas) {
+                alert('กำลังโหลดเครื่องมือสร้างใบนัด กรุณารอสักครู่แล้วกดอีกครั้ง');
+                return;
+            }
+
+            const overlay = document.getElementById('downloadOverlay');
+            document.getElementById('overlay-title').innerText = 'กำลังสร้างตัวอย่างใบนัด...';
+            overlay.classList.remove('hidden');
+
+            try {
                 const { stage } = buildCaptureStage();
-                document.getElementById('modal-preview-body').innerHTML = stage.innerHTML;
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                await new Promise(r => setTimeout(r, 200));
+
+                const sheets = stage.querySelectorAll('.slip-sheet');
+                const canvases = [];
+                const previewBody = document.getElementById('modal-preview-body');
+                previewBody.innerHTML = '';
+
+                for (let i = 0; i < sheets.length; i++) {
+                    const canvas = await window.html2canvas(sheets[i], {
+                        scale: 2.2,
+                        useCORS: true,
+                        backgroundColor: '#FFFFFF',
+                        width: 794,
+                        height: 559,
+                        scrollX: 0,
+                        scrollY: 0
+                    });
+                    canvases.push(canvas);
+
+                    const imgUrl = canvas.toDataURL('image/png');
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'w-full max-w-[740px] bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden';
+                    wrapper.innerHTML = `
+                        <div class="px-3.5 py-2 bg-gray-100 border-b border-gray-200 flex items-center justify-between text-[11px] font-bold text-gray-600">
+                            <span>หน้าที่ ${i + 1} / ${sheets.length} • ขนาด A5 แนวนอน</span>
+                            <span class="text-[#0D1B3E]">โรงพยาบาลคอนสาร</span>
+                        </div>
+                        <img src="${imgUrl}" alt="ใบนัดหน้าที่ ${i + 1}" class="w-full h-auto block">
+                    `;
+                    previewBody.appendChild(wrapper);
+                }
+
+                state.renderedCanvases = canvases;
+                document.getElementById('previewModal').classList.remove('hidden');
+            } catch (err) {
+                console.error('Preview Render Error:', err);
+                alert('เกิดข้อผิดพลาดในการสร้างตัวอย่างใบนัด');
+            } finally {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function closeAppointmentSlipModal() {
+            document.getElementById('previewModal').classList.add('hidden');
+        }
+
+        // Save PNG from Rendered Canvases
+        function saveRenderedPNGs() {
+            if (!state.renderedCanvases.length) return;
+            const activeType = state.activeTab === 'pediatric' ? 'rabies' : state.activeTab;
+            const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
+
+            state.renderedCanvases.forEach((canvas, idx) => {
+                const link = document.createElement('a');
+                link.download = `ใบนัด_${activeType.toUpperCase()}${patientTag}_${idx + 1}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+            showToast('บันทึกรูปภาพใบนัด (.PNG) เรียบร้อยแล้ว');
+        }
+
+        // Save PDF from Rendered Canvases
+        function saveRenderedPDF() {
+            if (!state.renderedCanvases.length || !window.jspdf) return;
+            const activeType = state.activeTab === 'pediatric' ? 'rabies' : state.activeTab;
+            const printBoth = document.getElementById('chk-printBoth').checked && activeType !== 'hbv';
+            const { jsPDF } = window.jspdf;
+
+            const pdf = new jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: 'a5'
+            });
+
+            state.renderedCanvases.forEach((canvas, idx) => {
+                const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                if (idx > 0) pdf.addPage('a5', 'landscape');
+                pdf.addImage(imgData, 'JPEG', 0, 0, 210, 148);
+            });
+
+            const label = printBoth ? 'Rabies_SPEEDA_Tetanus' : (activeType === 'rabies' ? 'Rabies_SPEEDA' : activeType.toUpperCase());
+            const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
+            pdf.save(`ใบนัด_${label}${patientTag}.pdf`);
+            showToast('ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว');
+        }
+
+        // Share Slip Image (Web Share API + Clipboard Fallback)
+        async function shareRenderedSlip() {
+            if (!state.renderedCanvases.length) return;
+            const activeType = state.activeTab === 'pediatric' ? 'rabies' : state.activeTab;
+            const patientName = state.patientInfo.fullName || 'ผู้ป่วย';
+
+            try {
+                const files = await Promise.all(state.renderedCanvases.map((canvas, idx) => {
+                    return new Promise(resolve => {
+                        canvas.toBlob(blob => {
+                            resolve(new File([blob], `ใบนัด_${activeType}_${idx + 1}.png`, { type: 'image/png' }));
+                        }, 'image/png');
+                    });
+                }));
+
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    await navigator.share({
+                        title: `ใบนัดฉีดวัคซีน - ${patientName}`,
+                        text: `ใบนัดฉีดวัคซีน โรงพยาบาลคอนสาร (${patientName})`,
+                        files
+                    });
+                    showToast('แชร์ใบนัดสำเร็จ');
+                    return;
+                }
+
+                // Fallback: Copy first image to clipboard for pasting into LINE/Chat on Desktop
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const blob = await new Promise(res => state.renderedCanvases[0].toBlob(res, 'image/png'));
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    showToast('คัดลอกรูปใบนัดแล้ว สามารถกดวาง (Ctrl+V) ในแชทหรือ LINE ได้ทันที');
+                    return;
+                }
+
+                saveRenderedPNGs();
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    saveRenderedPNGs();
+                }
             }
         }
 
@@ -1527,95 +1741,7 @@
             buildCaptureStage();
             setTimeout(() => {
                 window.print();
-            }, 250);
-        }
-
-        async function downloadPDF() {
-            if (!window.html2canvas || !window.jspdf) {
-                alert('กำลังโหลดเครื่องมือสร้าง PDF กรุณารอสักครู่แล้วกดอีกครั้ง');
-                return;
-            }
-
-            const overlay = document.getElementById('downloadOverlay');
-            document.getElementById('overlay-title').innerText = 'กำลังสร้างใบนัด PDF...';
-            overlay.classList.remove('hidden');
-
-            try {
-                const { stage, printBoth, activeType } = buildCaptureStage();
-                if (document.fonts && document.fonts.ready) {
-                    await document.fonts.ready;
-                }
-                await new Promise(r => setTimeout(r, 250));
-
-                const sheets = stage.querySelectorAll('.slip-sheet');
-                const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({
-                    orientation: 'landscape',
-                    unit: 'mm',
-                    format: 'a5'
-                });
-
-                for (let i = 0; i < sheets.length; i++) {
-                    const canvas = await window.html2canvas(sheets[i], {
-                        scale: 2,
-                        useCORS: true,
-                        backgroundColor: '#FFFFFF',
-                        width: 794,
-                        height: 559,
-                        scrollX: 0,
-                        scrollY: 0
-                    });
-
-                    const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                    if (i > 0) pdf.addPage('a5', 'landscape');
-                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 148);
-                }
-
-                const label = printBoth ? 'Rabies_SPEEDA_Tetanus' : (activeType === 'rabies' ? 'Rabies_SPEEDA' : activeType.toUpperCase());
-                const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
-                pdf.save(`ใบนัด_${label}${patientTag}.pdf`);
-            } catch (err) {
-                console.error('PDF Generation Error:', err);
-                alert('เกิดข้อผิดพลาดในการสร้าง PDF ระบบจะเปิดหน้าต่างสั่งพิมพ์ให้แทน');
-                window.print();
-            } finally {
-                overlay.classList.add('hidden');
-            }
-        }
-
-        async function downloadPNG() {
-            if (!window.html2canvas) return;
-            const overlay = document.getElementById('downloadOverlay');
-            document.getElementById('overlay-title').innerText = 'กำลังสร้างรูปภาพใบนัด PNG...';
-            overlay.classList.remove('hidden');
-
-            try {
-                const { stage, activeType } = buildCaptureStage();
-                if (document.fonts && document.fonts.ready) {
-                    await document.fonts.ready;
-                }
-                await new Promise(r => setTimeout(r, 200));
-
-                const sheets = stage.querySelectorAll('.slip-sheet');
-                for (let i = 0; i < sheets.length; i++) {
-                    const canvas = await window.html2canvas(sheets[i], {
-                        scale: 2.5,
-                        useCORS: true,
-                        backgroundColor: '#FFFFFF',
-                        width: 794,
-                        height: 559,
-                        scrollX: 0,
-                        scrollY: 0
-                    });
-                    const link = document.createElement('a');
-                    const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
-                    link.download = `ใบนัด_${activeType.toUpperCase()}${patientTag}_${i + 1}.png`;
-                    link.href = canvas.toDataURL('image/png');
-                    link.click();
-                }
-            } finally {
-                overlay.classList.add('hidden');
-            }
+            }, 200);
         }
     </script>
 </body>
