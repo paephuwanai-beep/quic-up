@@ -16,136 +16,145 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- HTML2PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- html2canvas & jsPDF (Direct Engine - Prevents Blank White PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <style>
         :root {
-            --bg-canvas: #F4F5F7;
-            --card-white: #FFFFFF;
-            --ink-black: #111315;
-            --ink-muted: #7C828D;
-            --border-soft: #E6E8EC;
+            --navy: #0D1B3E;
+            --navy-light: #162959;
+            --deep-sun: #F5A200;
+            --sun: #FFC830;
+            --cream: #FFFDF4;
+            --cream-dark: #F6F2E4;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
-            background-color: var(--bg-canvas);
-            color: var(--ink-black);
+            background-color: var(--cream);
+            color: var(--navy);
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
 
         .font-sarabun { font-family: 'Sarabun', sans-serif !important; }
 
-        /* Smooth Tactile Transitions & Movement */
-        .bento-card {
-            background: var(--card-white);
-            border: 1px solid var(--border-soft);
-            border-radius: 26px;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), 
-                        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                        background-color 0.25s ease;
-        }
-        .bento-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 28px -10px rgba(17, 19, 21, 0.08);
+        /* Architectural Blueprint Grid Pattern (Inspired by Image 2) */
+        .navy-blueprint {
+            background-color: var(--navy);
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
         }
 
-        .mission-tile {
-            border-radius: 24px;
-            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        .cream-grid {
+            background-color: var(--cream);
+            background-image: 
+                linear-gradient(to right, rgba(13, 27, 62, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(13, 27, 62, 0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Editorial Cards & Tactile Movement */
+        .local-card {
+            background: #FFFFFF;
+            border: 1.5px solid rgba(13, 27, 62, 0.1);
+            border-radius: 26px;
+            box-shadow: 0 10px 25px -10px rgba(13, 27, 62, 0.08);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+        }
+        .local-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -12px rgba(13, 27, 62, 0.14);
+        }
+
+        .route-tile {
+            border-radius: 22px;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             cursor: pointer;
             position: relative;
-            overflow: hidden;
         }
-        .mission-tile:active {
-            transform: scale(0.96);
+        .route-tile:active {
+            transform: scale(0.97);
         }
-        .mission-tile.active {
-            background-color: #111315;
+        .route-tile.active {
+            background-color: var(--navy);
             color: #FFFFFF;
-            box-shadow: 0 14px 24px -8px rgba(17, 19, 21, 0.35);
+            border: 2px solid var(--navy);
+            box-shadow: 0 12px 24px -8px rgba(13, 27, 62, 0.38);
         }
-        .mission-tile.inactive {
-            background-color: #F7F8FA;
-            color: #111315;
-            border: 1px solid #ECEEF2;
+        .route-tile.inactive {
+            background-color: var(--cream);
+            color: var(--navy);
+            border: 1.5px solid rgba(13, 27, 62, 0.12);
         }
-        .mission-tile.inactive:hover {
-            background-color: #EFF1F5;
+        .route-tile.inactive:hover {
+            background-color: var(--cream-dark);
+            border-color: var(--deep-sun);
         }
 
-        .modern-input {
-            background-color: #F7F8FA;
-            border: 1.5px solid #E8EAEE;
-            border-radius: 16px;
-            color: #111315;
-            transition: all 0.22s ease;
+        .local-input {
+            background-color: var(--cream);
+            border: 1.5px solid rgba(13, 27, 62, 0.14);
+            border-radius: 14px;
+            color: var(--navy);
+            transition: all 0.2s ease;
         }
-        .modern-input:focus {
+        .local-input:focus {
             background-color: #FFFFFF;
-            border-color: #111315;
-            box-shadow: 0 0 0 4px rgba(17, 19, 21, 0.06);
+            border-color: var(--navy);
+            box-shadow: 0 0 0 4px rgba(245, 162, 0, 0.25);
             outline: none;
         }
 
-        /* Watermark Typography in Hero Banner */
-        .watermark-text {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800;
-            letter-spacing: -0.04em;
-            color: rgba(17, 19, 21, 0.04);
-            user-select: none;
-            pointer-events: none;
+        /* Pin Drop & Route Animations */
+        @keyframes pinBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-pin {
+            animation: pinBounce 2.2s ease-in-out infinite;
         }
 
-        /* Animations */
-        @keyframes slideUpFade {
-            from { opacity: 0; transform: translateY(14px); }
+        @keyframes pulseSun {
+            0% { box-shadow: 0 0 0 0 rgba(245, 162, 0, 0.55); }
+            70% { box-shadow: 0 0 0 12px rgba(245, 162, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 162, 0, 0); }
+        }
+        .pulse-sun {
+            animation: pulseSun 2.2s infinite;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-enter {
-            animation: slideUpFade 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-5px) rotate(-2deg); }
-        }
-        .animate-float {
-            animation: floatSlow 3.6s ease-in-out infinite;
-        }
-
-        @keyframes pulseRing {
-            0% { box-shadow: 0 0 0 0 rgba(17, 19, 21, 0.35); }
-            70% { box-shadow: 0 0 0 10px rgba(17, 19, 21, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(17, 19, 21, 0); }
-        }
-        .pulse-black {
-            animation: pulseRing 2.4s infinite;
-        }
-
-        /* Guidelines Animations */
+        /* Category Illustrations Animations */
         @keyframes anim-dog {
             0%, 100% { transform: scale(1) rotate(0deg); }
             50% { transform: scale(1.06) rotate(-5deg); }
         }
         @keyframes anim-hand {
             0%, 100% { transform: translateY(0) rotate(-15deg); }
-            50% { transform: translateY(7px) rotate(0deg); }
+            50% { transform: translateY(6px) rotate(0deg); }
         }
         @keyframes anim-scratch {
             0% { transform: scaleY(0); opacity: 0; }
             25% { transform: scaleY(1); opacity: 1; }
-            80% { transform: scaleY(1); opacity: 1; }
+            85% { transform: scaleY(1); opacity: 1; }
             100% { transform: scaleY(1); opacity: 0; }
         }
         @keyframes anim-blood-drop {
             0% { transform: translateY(-4px) scale(0.5); opacity: 0; }
             25% { transform: translateY(0) scale(1); opacity: 1; }
-            85% { transform: translateY(32px) scale(0.8); opacity: 1; }
-            100% { transform: translateY(42px) scale(0.2); opacity: 0; }
+            85% { transform: translateY(30px) scale(0.8); opacity: 1; }
+            100% { transform: translateY(40px) scale(0.2); opacity: 0; }
         }
         .anim-dog-el { animation: anim-dog 2.2s ease-in-out infinite; }
         .anim-hand-el { animation: anim-hand 2.2s ease-in-out infinite; }
@@ -155,684 +164,652 @@
         .anim-drop-1 { animation: anim-blood-drop 1.6s ease-in infinite; }
         .anim-drop-2 { animation: anim-blood-drop 1.6s ease-in 0.6s infinite; }
 
-        /* Hide Scrollbar for Horizontal Pills */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Off-screen Render Container for html2pdf (Critical Fix: NOT display:none) */
-        #pdf-render-sandbox {
+        /* CRITICAL FIX FOR BLANK PDF: Render at (0,0) behind opaque main wrapper */
+        #pdf-capture-stage {
             position: fixed;
-            left: -9999px;
             top: 0;
-            width: 210mm;
+            left: 0;
+            width: 794px; /* Exact 210mm at 96dpi */
             background: #FFFFFF;
-            z-index: -1;
+            z-index: -50;
+            pointer-events: none;
         }
 
-        .html2pdf__page-break {
-            page-break-after: always;
-            height: 0;
-            border: none;
+        /* Opaque App Shell sits above #pdf-capture-stage */
+        #app-shell {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            background-color: var(--cream);
         }
 
-        /* Direct Browser Print Rules */
         @media print {
             @page { size: A5 landscape; margin: 0; }
             body { background: #FFFFFF !important; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .no-print { display: none !important; }
-            #pdf-render-sandbox {
+            #app-shell, .no-print { display: none !important; }
+            #pdf-capture-stage {
                 position: static !important;
-                left: 0 !important;
-                top: 0 !important;
+                z-index: 9999 !important;
                 width: 210mm !important;
                 display: block !important;
             }
+            .print-page-break { page-break-after: always; }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between pb-28 lg:pb-10">
+<body>
 
-    <!-- Downloading Overlay -->
-    <div id="downloadOverlay" class="hidden fixed inset-0 z-[9999] bg-[#111315]/85 flex flex-col items-center justify-center text-white backdrop-blur-md">
-        <div class="w-16 h-16 rounded-full border-4 border-white/20 border-t-white animate-spin mb-5"></div>
-        <h2 class="text-2xl font-bold tracking-tight mb-1">กำลังสร้างใบนัด PDF...</h2>
-        <p class="text-gray-300 text-sm">โรงพยาบาลคอนสาร • ขนาดมาตรฐาน A5 แนวนอน</p>
+    <!-- Loading Overlay -->
+    <div id="downloadOverlay" class="hidden fixed inset-0 z-[9999] bg-[#0D1B3E]/90 flex flex-col items-center justify-center text-white backdrop-blur-md">
+        <div class="w-16 h-16 rounded-full border-4 border-[#FFC830]/30 border-t-[#FFC830] animate-spin mb-4"></div>
+        <h2 id="overlay-title" class="text-2xl font-extrabold tracking-tight text-[#FFC830]">กำลังสร้างใบนัด PDF...</h2>
+        <p class="text-white/80 text-sm mt-1">โรงพยาบาลคอนสาร • มาตรฐาน A5 แนวนอน</p>
     </div>
 
-    <!-- Top App Header (Inspired by Skydio Status Header) -->
-    <header class="no-print sticky top-0 z-40 bg-[#F4F5F7]/85 backdrop-blur-xl border-b border-gray-200/70">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#111315] text-white flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-shield-dog text-lg"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold text-base tracking-tight text-[#111315]">QUIC up</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-200/80 text-gray-700">KHONSAN</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 text-[11px] text-emerald-600 font-semibold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                        <span>READY • โรงพยาบาลคอนสาร</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Telemetry Pill -->
-            <div class="flex items-center gap-2">
-                <div class="hidden sm:flex items-center gap-2 bg-white border border-gray-200/90 px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-700 shadow-2xs">
-                    <i class="fa-regular fa-calendar text-gray-400"></i>
-                    <span id="header-thai-date">วันนี้</span>
-                </div>
-                <button onclick="resetAllFields()" title="ล้างข้อมูลทั้งหมด" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-gray-600 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition-colors shadow-2xs">
-                    <i class="fa-solid fa-rotate-right text-xs"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Layout -->
-    <main class="no-print max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- OPAQUE APP SHELL -->
+    <div id="app-shell" class="cream-grid pb-28 lg:pb-10">
         
-        <!-- Left Column: Hero Status Card + Patient Information -->
-        <div class="lg:col-span-5 space-y-5">
-            
-            <!-- Hero Status Card (Like Skydio Ready To Fly Card) -->
-            <div class="bento-card p-6 relative overflow-hidden">
-                <div class="watermark-text text-[64px] leading-none absolute -top-2 right-3">KHONSAN</div>
-                
-                <div class="flex items-center justify-between mb-4 relative z-10">
-                    <span id="hero-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-                        CPG & VACCINE SYSTEM
-                    </span>
-                    <div class="w-11 h-11 rounded-2xl bg-[#F4F5F7] flex items-center justify-center text-[#111315] animate-float">
-                        <i id="hero-icon" class="fa-solid fa-syringe text-xl"></i>
+        <!-- Top Brand Header (Inspired by "loqal" Logo & Pin Emblem) -->
+        <header class="no-print sticky top-0 z-40 bg-[#0D1B3E] text-white border-b border-white/10 shadow-md">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Custom Pin Logo Mark from Image 2 -->
+                    <div class="w-10 h-10 rounded-2xl bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shadow-sm">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C7.58 2 4 5.58 4 10c0 5.25 8 12 8 12s8-6.75 8-12c0-4.42-3.58-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-lg tracking-tight text-white">QUIC<span class="text-[#FFC830]">up</span></span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-[#FFC830]">KHONSAN</span>
+                        </div>
+                        <p class="text-[11px] text-white/70 leading-none">ระบบใบนัดฉีดวัคซีน & CPG โรงพยาบาลคอนสาร</p>
                     </div>
                 </div>
 
-                <div class="flex items-end justify-between gap-3 relative z-10">
-                    <div>
-                        <h1 id="hero-title" class="text-2xl font-extrabold tracking-tight text-[#111315] leading-tight">
-                            ใบนัด Rabies
+                <div class="flex items-center gap-2.5">
+                    <div class="hidden sm:flex items-center gap-2 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#FFC830]">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="header-thai-date">วันนี้</span>
+                    </div>
+                    <button onclick="resetAllFields()" title="ล้างข้อมูลทั้งหมด" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#FFC830] hover:text-[#0D1B3E] text-white flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-rotate-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="no-print max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column: Navy Blueprint Hero Banner + Patient Info -->
+            <div class="lg:col-span-5 space-y-5">
+                
+                <!-- Hero Blueprint Card (Inspired by "Your block, mapped." Banner) -->
+                <div class="navy-blueprint rounded-[28px] p-6 text-white relative overflow-hidden shadow-xl border border-white/10">
+                    <!-- Decorative Yellow Route Vector -->
+                    <svg class="absolute right-0 bottom-0 w-44 h-44 opacity-25 pointer-events-none" viewBox="0 0 160 160" fill="none">
+                        <path d="M20 140 H80 Q100 140 100 120 V60" stroke="#FFC830" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="20" cy="140" r="6" fill="#FFC830"/>
+                        <circle cx="100" cy="48" r="14" stroke="#FFC830" stroke-width="5"/>
+                        <circle cx="100" cy="48" r="4" fill="#FFC830"/>
+                    </svg>
+
+                    <div class="flex items-center justify-between mb-3 relative z-10">
+                        <span class="inline-flex items-center gap-1.5 bg-[#FFC830] text-[#0D1B3E] text-[11px] font-extrabold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-location-dot"></i> KHONSAN HOSPITAL
+                        </span>
+                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-[#FFC830] animate-pin">
+                            <i id="hero-icon" class="fa-solid fa-syringe text-lg"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10">
+                        <h1 id="hero-title" class="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-tight text-white">
+                            ใบนัด Rabies,<br><span class="text-[#FFC830]">mapped.</span>
                         </h1>
-                        <p id="hero-subtitle" class="text-xs text-gray-500 mt-1">
-                            คำนวณวันนัดฉีดวัคซีนพิษสุนัขบ้า & เซรุ่ม ERIG
+                        <p id="hero-subtitle" class="text-xs text-white/75 mt-1.5">
+                            วางแผนวันนัดฉีดวัคซีนพิษสุนัขบ้า & คำนวณเซรุ่ม ERIG
                         </p>
                     </div>
-                    <button id="hero-quick-print-btn" onclick="downloadPDF()" class="shrink-0 bg-[#111315] hover:bg-black text-white text-xs font-bold px-4 py-3 rounded-full shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-2">
-                        <span>พิมพ์ใบนัด</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </button>
-                </div>
 
-                <!-- 3 Telemetry Stats Row (Like Wind / Visibility / KP Index) -->
-                <div id="hero-telemetry-grid" class="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-gray-100 relative z-10">
-                    <div class="bg-[#F7F8FA] p-2.5 rounded-2xl">
-                        <div class="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
-                            <i class="fa-solid fa-syringe text-[#111315]"></i> จำนวนเข็ม
+                    <!-- Floating White Pill Action Bar (Like "2 min walk ->" in Image 2) -->
+                    <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-2 relative z-10">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-white/60 font-bold">แผนการฉีด / นัดถัดไป</div>
+                            <div class="text-sm font-extrabold text-[#FFC830]" id="hero-summary-pill">4 เข็ม • เริ่มวันนี้</div>
                         </div>
-                        <div id="stat-doses" class="text-sm font-extrabold text-[#111315] mt-0.5">4 ครั้ง</div>
-                    </div>
-                    <div class="bg-[#F7F8FA] p-2.5 rounded-2xl">
-                        <div class="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
-                            <i class="fa-regular fa-calendar-check text-[#111315]"></i> นัดถัดไป
-                        </div>
-                        <div id="stat-next-date" class="text-xs font-extrabold text-[#111315] mt-1 truncate">-</div>
-                    </div>
-                    <div class="bg-[#F7F8FA] p-2.5 rounded-2xl">
-                        <div class="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
-                            <i class="fa-solid fa-file-pdf text-[#111315]"></i> รูปแบบ
-                        </div>
-                        <div class="text-sm font-extrabold text-[#111315] mt-0.5">A5 แนวนอน</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Patient Information Card -->
-            <div id="patient-form-container" class="bento-card p-6 space-y-4 animate-enter">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#111315] flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#111315]"></span> ข้อมูลผู้ป่วย (Patient Info)
-                    </h2>
-                    <span class="text-[11px] text-gray-400">เว้นว่างเพื่อแปะสติ๊กเกอร์ได้</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">HN / AN</label>
-                        <input type="text" id="input-hn" oninput="updatePatientInfo()" placeholder="ระบุ HN" class="modern-input w-full px-3.5 py-2.5 text-sm font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">วันที่เข็มแรก (Day 0)</label>
-                        <input type="date" id="input-dayZero" onchange="updatePatientInfo()" class="modern-input w-full px-3 py-2.5 text-sm font-semibold">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">ชื่อ - นามสกุลผู้ป่วย</label>
-                        <input type="text" id="input-fullName" oninput="updatePatientInfo()" placeholder="ชื่อ-นามสกุล (หรือเว้นว่างแปะสติ๊กเกอร์)" class="modern-input w-full px-3.5 py-2.5 text-sm font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">การวินิจฉัย (Dx)</label>
-                        <input type="text" id="input-diagnosis" oninput="updatePatientInfo()" placeholder="เช่น Dog bite" class="modern-input w-full px-3.5 py-2.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-red-500 mb-1">ประวัติแพ้ยา</label>
-                        <input type="text" id="input-allergy" oninput="updatePatientInfo()" placeholder="ปฏิเสธแพ้ยา (เว้นว่าง)" class="modern-input w-full px-3.5 py-2.5 text-sm border-red-100 focus:border-red-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">แพทย์ผู้ตรวจ</label>
-                        <input type="text" id="input-doctorName" oninput="updatePatientInfo()" placeholder="นพ./พญ...." class="modern-input w-full px-3.5 py-2.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">ผู้ออกใบนัด</label>
-                        <input type="text" id="input-issuerName" oninput="updatePatientInfo()" placeholder="พยาบาลผู้ตรวจ" class="modern-input w-full px-3.5 py-2.5 text-sm">
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Right Column: Interactive Condition Tiles, Calculators, Live Preview & CPG -->
-        <div class="lg:col-span-7 space-y-5">
-
-            <!-- ================= TAB 1: RABIES ================= -->
-            <div id="tab-rabies-content" class="space-y-5 animate-enter">
-                
-                <!-- Bento Condition Selector (Inspired by QUICK AI MISSIONS 2x2 Grid) -->
-                <div class="bento-card p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#111315]">
-                            ประวัติการรับวัคซีนพิษสุนัขบ้า
-                        </h3>
-                        <span class="text-xs font-semibold text-gray-400">เลือก 1 เงื่อนไข</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div onclick="setRVHistory('none')" id="rv-tile-none" class="mission-tile active p-4 flex flex-col justify-between min-h-[126px]">
-                            <div class="flex items-start justify-between">
-                                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                                    <i class="fa-solid fa-syringe text-sm"></i>
-                                </div>
-                                <span class="text-[11px] font-bold opacity-70">4 เข็ม</span>
-                            </div>
-                            <div class="mt-3">
-                                <div class="font-bold text-sm leading-snug">ไม่เคยรับ / ไม่ครบ</div>
-                                <div class="flex items-center justify-between mt-1.5">
-                                    <span class="text-[11px] opacity-70">Day 0, 3, 7, 28</span>
-                                    <span class="w-6 h-6 rounded-full bg-white text-[#111315] flex items-center justify-center text-[10px]">
-                                        <i class="fa-solid fa-arrow-up-right"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div onclick="setRVHistory('less6m')" id="rv-tile-less6m" class="mission-tile inactive p-4 flex flex-col justify-between min-h-[126px]">
-                            <div class="flex items-start justify-between">
-                                <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center border border-gray-200">
-                                    <i class="fa-solid fa-bolt text-sm text-[#111315]"></i>
-                                </div>
-                                <span class="text-[11px] font-bold text-gray-400">1 เข็ม</span>
-                            </div>
-                            <div class="mt-3">
-                                <div class="font-bold text-sm leading-snug">เคยรับครบ &le; 6 เดือน</div>
-                                <div class="flex items-center justify-between mt-1.5">
-                                    <span class="text-[11px] text-gray-500">Booster Day 0</span>
-                                    <span class="w-6 h-6 rounded-full bg-white border border-gray-200 text-[#111315] flex items-center justify-center text-[10px]">
-                                        <i class="fa-solid fa-arrow-up-right"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div onclick="setRVHistory('more6m')" id="rv-tile-more6m" class="mission-tile inactive p-4 flex flex-col justify-between min-h-[126px]">
-                            <div class="flex items-start justify-between">
-                                <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center border border-gray-200">
-                                    <i class="fa-solid fa-repeat text-sm text-[#111315]"></i>
-                                </div>
-                                <span class="text-[11px] font-bold text-gray-400">2 เข็ม</span>
-                            </div>
-                            <div class="mt-3">
-                                <div class="font-bold text-sm leading-snug">เคยรับครบ &gt; 6 เดือน</div>
-                                <div class="flex items-center justify-between mt-1.5">
-                                    <span class="text-[11px] text-gray-500">Day 0, 3</span>
-                                    <span class="w-6 h-6 rounded-full bg-white border border-gray-200 text-[#111315] flex items-center justify-center text-[10px]">
-                                        <i class="fa-solid fa-arrow-up-right"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Schedule Summary -->
-                    <div class="mt-4 p-4 rounded-2xl bg-[#F7F8FA] border border-gray-200/80">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-bold text-gray-500">แผนการฉีดวัคซีน (Speeda ID)</span>
-                            <span id="rv-instructions" class="text-xs font-bold text-[#111315] bg-white px-2.5 py-1 rounded-lg border border-gray-200">
-                                วิธีฉีด: -
+                        <button id="hero-quick-print-btn" onclick="downloadPDF()" class="bg-[#FFC830] hover:bg-[#F5A200] text-[#0D1B3E] font-extrabold text-xs px-4 py-2.5 rounded-full shadow-md transition-all active:scale-95 flex items-center gap-2">
+                            <span>ออกใบนัด PDF</span>
+                            <span class="w-5 h-5 rounded-full bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center text-[10px]">
+                                <i class="fa-solid fa-arrow-right"></i>
                             </span>
-                        </div>
-                        <div id="rv-schedule-chips" class="flex flex-wrap gap-2 mt-2"></div>
-                    </div>
-
-                    <!-- Future Immunity Accordion Note -->
-                    <details class="mt-3 group">
-                        <summary class="list-none cursor-pointer flex items-center justify-between text-xs font-bold text-gray-600 hover:text-[#111315] px-2 py-1.5">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-emerald-600"></i> คำแนะนำภูมิคุ้มกันตลอดชีวิตและการถูกกัดซ้ำในอนาคต</span>
-                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform group-open:rotate-180"></i>
-                        </summary>
-                        <div class="mt-2 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70 text-xs text-gray-700 space-y-1 leading-relaxed">
-                            <p>• เมื่อรับวัคซีนครบชุด ร่างกายจะมีภูมิคุ้มกันความจำไปตลอดชีวิต <strong>หากถูกกัดซ้ำไม่ต้องฉีดเซรุ่ม (RIG) อีก</strong></p>
-                            <p>• ถูกกัดซ้ำ <strong>ภายใน 6 เดือน</strong>: ฉีดกระตุ้น 1 เข็ม (Day 0) | <strong>เกิน 6 เดือน</strong>: ฉีดกระตุ้น 2 เข็ม (Day 0, 3)</p>
-                        </div>
-                    </details>
-                </div>
-
-                <!-- ERIG Serum Calculator Card -->
-                <div class="bento-card p-6">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#111315] flex items-center gap-2">
-                            <i class="fa-solid fa-droplet text-red-600"></i> คำนวณเซรุ่ม ERIG (40 IU/kg)
-                        </h3>
-                        <span class="text-[11px] font-semibold text-gray-400">200 IU/ml • Max 3,000 IU</span>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                        <div class="sm:w-40 relative">
-                            <input type="number" id="input-erigWeight" oninput="calculateErig()" placeholder="น้ำหนัก" class="modern-input w-full px-4 py-3 text-base font-extrabold text-center pr-10">
-                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">kg</span>
-                        </div>
-                        <div id="erig-result-box" class="flex-grow bg-[#F7F8FA] rounded-2xl px-4 py-3 border border-gray-200/80 flex items-center justify-between">
-                            <span class="text-xs text-gray-400">กรอกน้ำหนักผู้ป่วยเพื่อคำนวณปริมาณเซรุ่มรอบแผล</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= TAB 2: TETANUS ================= -->
-            <div id="tab-tetanus-content" class="hidden space-y-5 animate-enter">
-                <div class="bento-card p-6 space-y-4">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#111315]">
-                        เงื่อนไขวัคซีนบาดทะยัก (Tetanus - dT)
-                    </h3>
-
-                    <!-- Wound Type Toggle Pills -->
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-2">1. ลักษณะบาดแผล</label>
-                        <div class="grid grid-cols-2 gap-2.5 bg-[#F4F5F7] p-1.5 rounded-2xl">
-                            <button type="button" id="wound-btn-clean" onclick="setWoundType('clean')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#111315] text-white shadow-xs transition-all">
-                                <i class="fa-solid fa-sparkles mr-1"></i> แผลสะอาด (Clean)
-                            </button>
-                            <button type="button" id="wound-btn-dirty" onclick="setWoundType('dirty')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-gray-600 hover:text-[#111315] transition-all">
-                                <i class="fa-solid fa-biohazard mr-1"></i> แผลสกปรก / สัตว์กัด
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- dT History 2x2 Bento Grid -->
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-2">2. ประวัติการรับวัคซีนบาดทะยัก</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div onclick="setDTHistory('unknown')" id="dt-tile-unknown" class="mission-tile active p-3.5">
-                                <div class="font-bold text-xs">ไม่เคย / จำไม่ได้ / ไม่ครบ 3 เข็ม</div>
-                                <div class="text-[11px] opacity-75 mt-1">ฉีดครบชุด 3 เข็ม (0, 1, 6 เดือน)</div>
-                            </div>
-                            <div onclick="setDTHistory('complete_less5')" id="dt-tile-complete_less5" class="mission-tile inactive p-3.5">
-                                <div class="font-bold text-xs">ครบ 3 เข็ม (เข็มล่าสุด &lt; 5 ปี)</div>
-                                <div class="text-[11px] opacity-75 mt-1">ภูมิคุ้มกันเพียงพอทั้งแผลสะอาด/สกปรก</div>
-                            </div>
-                            <div onclick="setDTHistory('complete_more5_less10')" id="dt-tile-complete_more5_less10" class="mission-tile inactive p-3.5">
-                                <div class="font-bold text-xs">ครบ 3 เข็ม (เข็มล่าสุด 5 - 10 ปี)</div>
-                                <div class="text-[11px] opacity-75 mt-1">แผลสกปรกกระตุ้น 1 เข็ม / แผลสะอาดไม่ต้องฉีด</div>
-                            </div>
-                            <div onclick="setDTHistory('complete_more10')" id="dt-tile-complete_more10" class="mission-tile inactive p-3.5">
-                                <div class="font-bold text-xs">ครบ 3 เข็ม (เข็มล่าสุด &gt; 10 ปี)</div>
-                                <div class="text-[11px] opacity-75 mt-1">ฉีดกระตุ้น (Booster) 1 เข็มทุกกรณี</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- dT Schedule Preview -->
-                    <div class="p-4 rounded-2xl bg-[#F7F8FA] border border-gray-200/80">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-bold text-gray-500">แผนการฉีด dT</span>
-                            <span id="dt-instructions" class="text-xs font-bold text-[#111315] bg-white px-2.5 py-1 rounded-lg border border-gray-200">
-                                วิธีฉีด: -
-                            </span>
-                        </div>
-                        <div id="dt-schedule-chips" class="flex flex-wrap gap-2 mt-2"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= TAB 3: HBV ================= -->
-            <div id="tab-hbv-content" class="hidden space-y-5 animate-enter">
-                <div class="bento-card p-6 space-y-4">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#111315]">
-                        เงื่อนไขวัคซีนไวรัสตับอักเสบบี (HBV)
-                    </h3>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div onclick="setHBVHistory('new')" id="hbv-tile-new" class="mission-tile active p-4">
-                            <div class="font-bold text-sm">เริ่มชุดใหม่ 3 เข็ม</div>
-                            <div class="text-[11px] opacity-75 mt-1">เดือนที่ 0, 1 และ 6</div>
-                        </div>
-                        <div onclick="setHBVHistory('dose2')" id="hbv-tile-dose2" class="mission-tile inactive p-4">
-                            <div class="font-bold text-sm">ฉีดเข็ม 2 / เข็ม 3 ต่อ</div>
-                            <div class="text-[11px] opacity-75 mt-1">นับต่อจากเข็มเดิม ไม่เริ่มใหม่</div>
-                        </div>
-                        <div onclick="setHBVHistory('booster')" id="hbv-tile-booster" class="mission-tile inactive p-4">
-                            <div class="font-bold text-sm">ฉีดกระตุ้น Booster</div>
-                            <div class="text-[11px] opacity-75 mt-1">ฉีดกระตุ้น 1 เข็ม</div>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-2xl bg-[#F7F8FA] border border-gray-200/80">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-bold text-gray-500">แผนการฉีด HBV (IM Deltoid)</span>
-                            <span id="hbv-instructions" class="text-xs font-bold text-[#111315] bg-white px-2.5 py-1 rounded-lg border border-gray-200">
-                                วิธีฉีด: -
-                            </span>
-                        </div>
-                        <div id="hbv-schedule-chips" class="flex flex-wrap gap-2 mt-2"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= SHARED OPTIONS & PRINT BAR ================= -->
-            <div id="shared-options-container" class="bento-card p-6 space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    <!-- Wound Care Toggle -->
-                    <div class="p-4 rounded-2xl bg-[#F7F8FA] border border-gray-200/80">
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="flex items-center gap-2.5 text-sm font-bold text-[#111315]">
-                                <span class="w-8 h-8 rounded-xl bg-white border border-gray-200 flex items-center justify-center">
-                                    <i class="fa-solid fa-band-aid text-xs"></i>
-                                </span>
-                                ออกใบนัดทำแผลคู่กัน
-                            </span>
-                            <input type="checkbox" id="chk-woundCare" onchange="toggleWoundCareForm()" class="w-5 h-5 accent-[#111315] rounded cursor-pointer">
-                        </label>
-
-                        <div id="woundCare-subform" class="hidden grid-cols-1 gap-2.5 mt-3.5 pt-3 border-t border-gray-200 animate-enter">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 mb-1">ความถี่ทำแผล</label>
-                                    <select id="select-woundTimes" onchange="updateLiveSlipPreview()" class="modern-input w-full px-3 py-2 text-xs font-bold bg-white">
-                                        <option value="1">วันละ 1 ครั้ง</option>
-                                        <option value="2">วันละ 2 ครั้ง</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 mb-1">สถานที่ทำแผล</label>
-                                    <select id="select-woundLoc" onchange="toggleWoundOtherLoc(); updateLiveSlipPreview();" class="modern-input w-full px-3 py-2 text-xs font-bold bg-white">
-                                        <option value="รพ.สต.ใกล้บ้าน">รพ.สต. ใกล้บ้าน</option>
-                                        <option value="สถานพยาบาลใกล้บ้าน">สถานพยาบาลใกล้บ้าน</option>
-                                        <option value="โรงพยาบาลคอนสาร">โรงพยาบาลคอนสาร</option>
-                                        <option value="other">ระบุเอง...</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <input type="text" id="input-woundOtherLoc" oninput="updateLiveSlipPreview()" placeholder="ระบุชื่อสถานพยาบาล..." class="hidden modern-input w-full px-3 py-2 text-xs bg-white">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 mb-1">วันนัดตัดไหม</label>
-                                    <input type="date" id="input-sutureDate" onchange="updateLiveSlipPreview()" class="modern-input w-full px-2.5 py-1.5 text-xs bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 mb-1">นัดแพทย์ดูแผล</label>
-                                    <input type="date" id="input-checkWoundDate" onchange="updateLiveSlipPreview()" class="modern-input w-full px-2.5 py-1.5 text-xs bg-white">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Dual Print Option -->
-                    <div id="dual-print-card" class="p-4 rounded-2xl bg-[#F7F8FA] border border-gray-200/80 flex flex-col justify-between">
-                        <label class="flex items-start justify-between gap-2 cursor-pointer">
-                            <span class="flex items-start gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0 mt-0.5">
-                                    <i class="fa-solid fa-layer-group text-xs"></i>
-                                </span>
-                                <span>
-                                    <span class="block text-sm font-bold text-[#111315]">พิมพ์ Rabies + dT คู่กัน</span>
-                                    <span class="block text-[11px] text-gray-500 mt-0.5">รวม 2 ใบนัดในไฟล์ PDF เดียว</span>
-                                </span>
-                            </span>
-                            <input type="checkbox" id="chk-printBoth" onchange="updateLiveSlipPreview()" class="w-5 h-5 accent-[#111315] rounded mt-1 cursor-pointer">
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Action Buttons (Download PDF + Direct Print) -->
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-                    <button type="button" onclick="toggleLivePreviewModal()" class="w-full sm:w-auto px-4 py-3 rounded-full bg-[#F4F5F7] hover:bg-gray-200 text-[#111315] text-xs font-bold transition-colors flex items-center justify-center gap-2">
-                        <i class="fa-regular fa-eye"></i> ดูตัวอย่างใบนัดก่อนพิมพ์
-                    </button>
-
-                    <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                        <button type="button" onclick="directBrowserPrint()" class="flex-1 sm:flex-initial px-5 py-3.5 rounded-full bg-white border-2 border-[#111315] text-[#111315] hover:bg-gray-100 text-xs font-extrabold transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-print"></i> สั่งพิมพ์ตรง
-                        </button>
-                        <button type="button" onclick="downloadPDF()" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-full bg-[#111315] hover:bg-black text-white text-xs font-extrabold shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-file-arrow-down"></i> <span id="print-btn-label">ดาวน์โหลดใบนัด PDF</span>
                         </button>
                     </div>
                 </div>
-            </div>
 
-            <!-- ================= RABIES CPG & ATB TOOLS ================= -->
-            <div id="rabies-bottom-tools" class="space-y-5 animate-enter">
-                
-                <!-- Category I, II, III Cards -->
-                <div class="bento-card p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#111315]">
-                            CPG การแบ่ง Category สัมผัสโรคพิษสุนัขบ้า
+                <!-- Patient Information Card -->
+                <div id="patient-form-container" class="local-card p-6 space-y-4 animate-enter">
+                    <div class="flex items-center justify-between border-b border-[#0D1B3E]/10 pb-3">
+                        <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E] flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#F5A200]"></span> ข้อมูลผู้ป่วย (Patient Info)
                         </h2>
-                        <span class="text-[11px] font-semibold text-gray-400">สถานเสาวภา</span>
+                        <span class="text-[11px] font-semibold text-[#0D1B3E]/50">เว้นว่างแปะสติ๊กเกอร์ได้</span>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                        <!-- Cat I -->
-                        <div class="rounded-3xl bg-[#F7F8FA] border border-gray-200/80 p-4 flex flex-col justify-between">
-                            <div>
-                                <div class="h-24 rounded-2xl bg-white border border-gray-100 flex items-center justify-center relative overflow-hidden mb-3">
-                                    <div class="anim-dog-el mr-3"><i class="fa-solid fa-dog text-3xl text-emerald-600"></i></div>
-                                    <div class="anim-hand-el"><i class="fa-solid fa-hand text-2xl text-emerald-500"></i></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">HN / AN</label>
+                            <input type="text" id="input-hn" oninput="updatePatientInfo()" placeholder="ระบุ HN" class="local-input w-full px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">วันที่เข็มแรก (Day 0)</label>
+                            <input type="date" id="input-dayZero" onchange="updatePatientInfo()" class="local-input w-full px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">ชื่อ - นามสกุลผู้ป่วย</label>
+                            <input type="text" id="input-fullName" oninput="updatePatientInfo()" placeholder="ชื่อ-นามสกุล (หรือเว้นว่างแปะสติ๊กเกอร์)" class="local-input w-full px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">การวินิจฉัย (Dx)</label>
+                            <input type="text" id="input-diagnosis" oninput="updatePatientInfo()" placeholder="เช่น Dog bite" class="local-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-red-600 mb-1">ประวัติแพ้ยา</label>
+                            <input type="text" id="input-allergy" oninput="updatePatientInfo()" placeholder="ไม่มี (เว้นว่าง)" class="local-input w-full px-3.5 py-2.5 text-sm border-red-200 focus:border-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">แพทย์ผู้ตรวจ</label>
+                            <input type="text" id="input-doctorName" oninput="updatePatientInfo()" placeholder="นพ./พญ...." class="local-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">ผู้ออกใบนัด</label>
+                            <input type="text" id="input-issuerName" oninput="updatePatientInfo()" placeholder="พยาบาลผู้ตรวจ" class="local-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Route Timeline, Options, Preview & CPG -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- ================= TAB 1: RABIES ================= -->
+                <div id="tab-rabies-content" class="space-y-5 animate-enter">
+                    <div class="local-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E]">
+                                เลือกประวัติการรับวัคซีนพิษสุนัขบ้า
+                            </h3>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFC830]/30 text-[#0D1B3E]">Speeda ID</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div onclick="setRVHistory('none')" id="rv-tile-none" class="route-tile active p-4 flex flex-col justify-between min-h-[118px]">
+                                <div class="flex items-center justify-between">
+                                    <span class="w-8 h-8 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center font-extrabold text-xs">4</span>
+                                    <span class="text-[11px] font-bold opacity-75">ครบชุด</span>
                                 </div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-extrabold text-sm text-[#111315]">สัมผัสทั่วไป</span>
-                                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">CAT I</span>
+                                <div class="mt-3">
+                                    <div class="font-extrabold text-sm">ไม่เคยรับ / ไม่ครบ</div>
+                                    <div class="text-[11px] opacity-75 mt-0.5">Day 0, 3, 7, 28</div>
                                 </div>
-                                <p class="text-xs text-gray-600 leading-relaxed">ถูกเลียผิวหนังปกติ ไม่มีแผล ให้อาหาร สัมผัสตัวสัตว์</p>
                             </div>
-                            <div class="mt-3 pt-2.5 border-t border-gray-200 text-[11px] font-bold text-emerald-700">
-                                • ล้างน้ำสบู่ • ไม่ต้องฉีดวัคซีน
+
+                            <div onclick="setRVHistory('less6m')" id="rv-tile-less6m" class="route-tile inactive p-4 flex flex-col justify-between min-h-[118px]">
+                                <div class="flex items-center justify-between">
+                                    <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center font-extrabold text-xs">1</span>
+                                    <span class="text-[11px] font-bold opacity-60">กระตุ้น</span>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="font-extrabold text-sm">เคยรับครบ &le; 6 เดือน</div>
+                                    <div class="text-[11px] opacity-70 mt-0.5">Booster Day 0</div>
+                                </div>
+                            </div>
+
+                            <div onclick="setRVHistory('more6m')" id="rv-tile-more6m" class="route-tile inactive p-4 flex flex-col justify-between min-h-[118px]">
+                                <div class="flex items-center justify-between">
+                                    <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center font-extrabold text-xs">2</span>
+                                    <span class="text-[11px] font-bold opacity-60">กระตุ้น</span>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="font-extrabold text-sm">เคยรับครบ &gt; 6 เดือน</div>
+                                    <div class="text-[11px] opacity-70 mt-0.5">Booster Day 0, 3</div>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Cat II -->
-                        <div class="rounded-3xl bg-[#F7F8FA] border border-gray-200/80 p-4 flex flex-col justify-between">
-                            <div>
-                                <div class="h-24 rounded-2xl bg-white border border-gray-100 flex items-center justify-center relative overflow-hidden mb-3">
-                                    <i class="fa-solid fa-hand text-5xl text-amber-400/35"></i>
-                                    <div class="absolute flex gap-1.5 rotate-12">
-                                        <div class="w-1 h-9 bg-amber-500 rounded-full anim-scratch-1"></div>
-                                        <div class="w-1.5 h-11 bg-amber-500 rounded-full anim-scratch-2"></div>
-                                        <div class="w-1 h-8 bg-amber-500 rounded-full anim-scratch-3"></div>
+                        <!-- Mapped Route Timeline (Inspired by Yellow Pin Path in Image 2) -->
+                        <div class="mt-5 p-4 rounded-2xl navy-blueprint text-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC830]">
+                                    <i class="fa-solid fa-route mr-1"></i> เส้นทางนัดหมายฉีดวัคซีน
+                                </span>
+                                <span id="rv-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full text-white">
+                                    วิธีฉีด: -
+                                </span>
+                            </div>
+                            <div id="rv-schedule-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                        </div>
+
+                        <!-- Future Immunity Accordion -->
+                        <details class="mt-3 group">
+                            <summary class="list-none cursor-pointer flex items-center justify-between text-xs font-bold text-[#0D1B3E]/70 hover:text-[#0D1B3E] px-2 py-1.5">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-[#F5A200]"></i> คำแนะนำภูมิคุ้มกันและการถูกกัดซ้ำในอนาคต</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <div class="mt-2 p-3.5 rounded-2xl bg-[#FFFDF4] border border-[#F5A200]/40 text-xs text-[#0D1B3E] space-y-1 leading-relaxed">
+                                <p>• เมื่อรับวัคซีนครบชุด ร่างกายจะมีภูมิคุ้มกันความจำไปตลอดชีวิต <strong>หากถูกกัดซ้ำไม่ต้องฉีดเซรุ่ม (RIG) อีก</strong></p>
+                                <p>• ถูกกัดซ้ำ <strong>ภายใน 6 เดือน</strong>: ฉีดกระตุ้น 1 เข็ม (Day 0) | <strong>เกิน 6 เดือน</strong>: ฉีดกระตุ้น 2 เข็ม (Day 0, 3)</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- ERIG Serum Calculator Card -->
+                    <div class="local-card p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E] flex items-center gap-2">
+                                <i class="fa-solid fa-droplet text-red-600"></i> คำนวณเซรุ่ม ERIG (40 IU/kg)
+                            </h3>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0D1B3E] text-[#FFC830]">Max 3,000 IU</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                            <div class="sm:w-40 relative">
+                                <input type="number" id="input-erigWeight" oninput="calculateErig()" placeholder="น้ำหนัก" class="local-input w-full px-4 py-3 text-base font-extrabold text-center pr-10">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[#0D1B3E]/40">kg</span>
+                            </div>
+                            <div id="erig-result-box" class="flex-grow bg-[#FFFDF4] rounded-2xl px-4 py-3 border border-[#0D1B3E]/15 flex items-center justify-between">
+                                <span class="text-xs text-[#0D1B3E]/50">กรอกน้ำหนักผู้ป่วยเพื่อคำนวณปริมาณเซรุ่มรอบแผล</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB 2: TETANUS ================= -->
+                <div id="tab-tetanus-content" class="hidden space-y-5 animate-enter">
+                    <div class="local-card p-6 space-y-4">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E]">
+                            เงื่อนไขวัคซีนบาดทะยัก (Tetanus - dT)
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-2">1. ลักษณะบาดแผล</label>
+                            <div class="grid grid-cols-2 gap-2.5 bg-[#FFFDF4] p-1.5 rounded-2xl border border-[#0D1B3E]/10">
+                                <button type="button" id="wound-btn-clean" onclick="setWoundType('clean')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#0D1B3E] text-[#FFC830] shadow-xs transition-all">
+                                    แผลสะอาด (Clean)
+                                </button>
+                                <button type="button" id="wound-btn-dirty" onclick="setWoundType('dirty')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-[#0D1B3E]/60 hover:text-[#0D1B3E] transition-all">
+                                    แผลสกปรก / สัตว์กัด
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-2">2. ประวัติการรับวัคซีนบาดทะยัก</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div onclick="setDTHistory('unknown')" id="dt-tile-unknown" class="route-tile active p-3.5">
+                                    <div class="font-extrabold text-xs">ไม่เคย / จำไม่ได้ / ไม่ครบ 3 เข็ม</div>
+                                    <div class="text-[11px] opacity-75 mt-1">ฉีดครบชุด 3 เข็ม (0, 1, 6 เดือน)</div>
+                                </div>
+                                <div onclick="setDTHistory('complete_less5')" id="dt-tile-complete_less5" class="route-tile inactive p-3.5">
+                                    <div class="font-extrabold text-xs">ครบ 3 เข็ม (เข็มล่าสุด &lt; 5 ปี)</div>
+                                    <div class="text-[11px] opacity-75 mt-1">ภูมิคุ้มกันเพียงพอทั้งแผลสะอาด/สกปรก</div>
+                                </div>
+                                <div onclick="setDTHistory('complete_more5_less10')" id="dt-tile-complete_more5_less10" class="route-tile inactive p-3.5">
+                                    <div class="font-extrabold text-xs">ครบ 3 เข็ม (เข็มล่าสุด 5 - 10 ปี)</div>
+                                    <div class="text-[11px] opacity-75 mt-1">แผลสกปรกกระตุ้น 1 เข็ม / แผลสะอาดไม่ต้องฉีด</div>
+                                </div>
+                                <div onclick="setDTHistory('complete_more10')" id="dt-tile-complete_more10" class="route-tile inactive p-3.5">
+                                    <div class="font-extrabold text-xs">ครบ 3 เข็ม (เข็มล่าสุด &gt; 10 ปี)</div>
+                                    <div class="text-[11px] opacity-75 mt-1">ฉีดกระตุ้น (Booster) 1 เข็มทุกกรณี</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl navy-blueprint text-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-extrabold text-[#FFC830]">เส้นทางนัดหมาย dT</span>
+                                <span id="dt-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">วิธีฉีด: -</span>
+                            </div>
+                            <div id="dt-schedule-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB 3: HBV ================= -->
+                <div id="tab-hbv-content" class="hidden space-y-5 animate-enter">
+                    <div class="local-card p-6 space-y-4">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E]">
+                            เงื่อนไขวัคซีนไวรัสตับอักเสบบี (HBV)
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div onclick="setHBVHistory('new')" id="hbv-tile-new" class="route-tile active p-4">
+                                <div class="font-extrabold text-sm">เริ่มชุดใหม่ 3 เข็ม</div>
+                                <div class="text-[11px] opacity-75 mt-1">เดือนที่ 0, 1 และ 6</div>
+                            </div>
+                            <div onclick="setHBVHistory('dose2')" id="hbv-tile-dose2" class="route-tile inactive p-4">
+                                <div class="font-extrabold text-sm">ฉีดเข็ม 2 / เข็ม 3 ต่อ</div>
+                                <div class="text-[11px] opacity-75 mt-1">นับต่อจากเข็มเดิม ไม่เริ่มใหม่</div>
+                            </div>
+                            <div onclick="setHBVHistory('booster')" id="hbv-tile-booster" class="route-tile inactive p-4">
+                                <div class="font-extrabold text-sm">ฉีดกระตุ้น Booster</div>
+                                <div class="text-[11px] opacity-75 mt-1">ฉีดกระตุ้น 1 เข็ม</div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl navy-blueprint text-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-extrabold text-[#FFC830]">เส้นทางนัดหมาย HBV</span>
+                                <span id="hbv-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">วิธีฉีด: -</span>
+                            </div>
+                            <div id="hbv-schedule-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= SHARED OPTIONS & EXPORT BAR ================= -->
+                <div id="shared-options-container" class="local-card p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <!-- Wound Care Option -->
+                        <div class="p-4 rounded-2xl bg-[#FFFDF4] border border-[#0D1B3E]/12">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span class="flex items-center gap-2.5 text-sm font-extrabold text-[#0D1B3E]">
+                                    <span class="w-8 h-8 rounded-xl bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center">
+                                        <i class="fa-solid fa-band-aid text-xs"></i>
+                                    </span>
+                                    ออกใบนัดทำแผลคู่กัน
+                                </span>
+                                <input type="checkbox" id="chk-woundCare" onchange="toggleWoundCareForm()" class="w-5 h-5 accent-[#0D1B3E] rounded cursor-pointer">
+                            </label>
+
+                            <div id="woundCare-subform" class="hidden grid-cols-1 gap-2.5 mt-3.5 pt-3 border-t border-[#0D1B3E]/10 animate-enter">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-[#0D1B3E]/70 mb-1">ความถี่ทำแผล</label>
+                                        <select id="select-woundTimes" class="local-input w-full px-3 py-2 text-xs font-bold bg-white">
+                                            <option value="1">วันละ 1 ครั้ง</option>
+                                            <option value="2">วันละ 2 ครั้ง</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-[#0D1B3E]/70 mb-1">สถานที่ทำแผล</label>
+                                        <select id="select-woundLoc" onchange="toggleWoundOtherLoc()" class="local-input w-full px-3 py-2 text-xs font-bold bg-white">
+                                            <option value="รพ.สต.ใกล้บ้าน">รพ.สต. ใกล้บ้าน</option>
+                                            <option value="สถานพยาบาลใกล้บ้าน">สถานพยาบาลใกล้บ้าน</option>
+                                            <option value="โรงพยาบาลคอนสาร">โรงพยาบาลคอนสาร</option>
+                                            <option value="other">ระบุเอง...</option>
+                                        </select>
                                     </div>
                                 </div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-extrabold text-sm text-[#111315]">รอยข่วน/ถลอก</span>
-                                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500 text-white">CAT II</span>
+                                <input type="text" id="input-woundOtherLoc" placeholder="ระบุชื่อสถานพยาบาล..." class="hidden local-input w-full px-3 py-2 text-xs bg-white">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-[#0D1B3E]/70 mb-1">วันนัดตัดไหม</label>
+                                        <input type="date" id="input-sutureDate" class="local-input w-full px-2.5 py-1.5 text-xs bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-[#0D1B3E]/70 mb-1">นัดแพทย์ดูแผล</label>
+                                        <input type="date" id="input-checkWoundDate" class="local-input w-full px-2.5 py-1.5 text-xs bg-white">
+                                    </div>
                                 </div>
-                                <p class="text-xs text-gray-600 leading-relaxed">ถูกงับ/ข่วนเป็นรอยช้ำหรือถลอก <strong>ไม่มีเลือดออก</strong></p>
-                            </div>
-                            <div class="mt-3 pt-2.5 border-t border-gray-200 text-[11px] font-bold text-amber-700">
-                                • ล้างแผล • ฉีดวัคซีน Rabies
                             </div>
                         </div>
 
-                        <!-- Cat III -->
-                        <div class="rounded-3xl bg-[#111315] text-white p-4 flex flex-col justify-between shadow-md">
+                        <!-- Dual Print Option -->
+                        <div id="dual-print-card" class="p-4 rounded-2xl bg-[#FFFDF4] border border-[#0D1B3E]/12 flex flex-col justify-between">
+                            <label class="flex items-start justify-between gap-2 cursor-pointer">
+                                <span class="flex items-start gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shrink-0 mt-0.5">
+                                        <i class="fa-solid fa-layer-group text-xs"></i>
+                                    </span>
+                                    <span>
+                                        <span class="block text-sm font-extrabold text-[#0D1B3E]">พิมพ์ Rabies + dT คู่กัน</span>
+                                        <span class="block text-[11px] text-[#0D1B3E]/60 mt-0.5">รวม 2 ใบนัดในไฟล์ PDF เดียว</span>
+                                    </span>
+                                </span>
+                                <input type="checkbox" id="chk-printBoth" class="w-5 h-5 accent-[#0D1B3E] rounded mt-1 cursor-pointer">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons: Preview, Save PNG, Direct Print, Download PDF -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleLivePreviewModal()" class="px-4 py-3 rounded-full bg-[#FFFDF4] border border-[#0D1B3E]/20 hover:border-[#0D1B3E] text-[#0D1B3E] text-xs font-extrabold transition-colors flex items-center gap-1.5">
+                                <i class="fa-regular fa-eye"></i> ดูตัวอย่าง
+                            </button>
+                            <button type="button" onclick="downloadPNG()" class="px-4 py-3 rounded-full bg-[#FFFDF4] border border-[#0D1B3E]/20 hover:border-[#0D1B3E] text-[#0D1B3E] text-xs font-extrabold transition-colors flex items-center gap-1.5">
+                                <i class="fa-regular fa-image"></i> บันทึกภาพ PNG
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-grow sm:flex-grow-0 justify-end">
+                            <button type="button" onclick="directBrowserPrint()" class="px-4 py-3 rounded-full bg-white border-2 border-[#0D1B3E] text-[#0D1B3E] hover:bg-[#FFFDF4] text-xs font-extrabold transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> พิมพ์ตรง
+                            </button>
+                            <button type="button" onclick="downloadPDF()" class="px-6 py-3.5 rounded-full bg-[#0D1B3E] hover:bg-[#162959] text-[#FFC830] text-xs font-extrabold shadow-lg transition-all active:scale-95 flex items-center gap-2">
+                                <i class="fa-solid fa-file-pdf"></i> <span>ดาวน์โหลด PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= RABIES CPG & ATB TOOLS ================= -->
+                <div id="rabies-bottom-tools" class="space-y-5 animate-enter">
+                    
+                    <!-- Category I, II, III Cards -->
+                    <div class="local-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E]">
+                                CPG การแบ่ง Category สัมผัสโรคพิษสุนัขบ้า
+                            </h2>
+                            <span class="text-[11px] font-bold text-[#0D1B3E]/50">สถานเสาวภา</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                            <!-- Cat I -->
+                            <div class="rounded-3xl bg-[#FFFDF4] border border-[#0D1B3E]/12 p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="h-24 rounded-2xl bg-white border border-[#0D1B3E]/10 flex items-center justify-center relative overflow-hidden mb-3">
+                                        <div class="anim-dog-el mr-3"><i class="fa-solid fa-dog text-3xl text-emerald-600"></i></div>
+                                        <div class="anim-hand-el"><i class="fa-solid fa-hand text-2xl text-emerald-500"></i></div>
+                                    </div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-extrabold text-sm text-[#0D1B3E]">สัมผัสทั่วไป</span>
+                                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">CAT I</span>
+                                    </div>
+                                    <p class="text-xs text-[#0D1B3E]/70 leading-relaxed">ถูกเลียผิวหนังปกติ ไม่มีแผล ให้อาหาร สัมผัสตัวสัตว์</p>
+                                </div>
+                                <div class="mt-3 pt-2.5 border-t border-[#0D1B3E]/10 text-[11px] font-extrabold text-emerald-700">
+                                    • ล้างน้ำสบู่ • ไม่ต้องฉีดวัคซีน
+                                </div>
+                            </div>
+
+                            <!-- Cat II -->
+                            <div class="rounded-3xl bg-[#FFC830] text-[#0D1B3E] p-4 flex flex-col justify-between shadow-sm">
+                                <div>
+                                    <div class="h-24 rounded-2xl bg-white/80 flex items-center justify-center relative overflow-hidden mb-3">
+                                        <i class="fa-solid fa-hand text-5xl text-[#0D1B3E]/20"></i>
+                                        <div class="absolute flex gap-1.5 rotate-12">
+                                            <div class="w-1 h-9 bg-red-600 rounded-full anim-scratch-1"></div>
+                                            <div class="w-1.5 h-11 bg-red-600 rounded-full anim-scratch-2"></div>
+                                            <div class="w-1 h-8 bg-red-600 rounded-full anim-scratch-3"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-extrabold text-sm">รอยข่วน/ถลอก</span>
+                                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#0D1B3E] text-[#FFC830]">CAT II</span>
+                                    </div>
+                                    <p class="text-xs text-[#0D1B3E]/85 leading-relaxed">ถูกงับ/ข่วนเป็นรอยช้ำหรือถลอก <strong>ไม่มีเลือดออก</strong></p>
+                                </div>
+                                <div class="mt-3 pt-2.5 border-t border-[#0D1B3E]/15 text-[11px] font-extrabold">
+                                    • ล้างแผล • ฉีดวัคซีน Rabies
+                                </div>
+                            </div>
+
+                            <!-- Cat III -->
+                            <div class="rounded-3xl navy-blueprint text-white p-4 flex flex-col justify-between shadow-md">
+                                <div>
+                                    <div class="h-24 rounded-2xl bg-white/10 flex items-center justify-center relative overflow-hidden mb-3">
+                                        <i class="fa-solid fa-hand text-5xl text-white/20"></i>
+                                        <div class="w-8 h-1 bg-red-500 rounded-full rotate-12 absolute"></div>
+                                        <i class="fa-solid fa-droplet text-red-500 text-base absolute top-7 left-1/2 anim-drop-1"></i>
+                                        <i class="fa-solid fa-droplet text-red-400 text-xs absolute top-6 left-[56%] anim-drop-2"></i>
+                                    </div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-extrabold text-sm">แผลมีเลือดออก</span>
+                                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white">CAT III</span>
+                                    </div>
+                                    <p class="text-xs text-white/80 leading-relaxed">กัด/ข่วนมีเลือดออก น้ำลายโดนเยื่อบุตา/ปาก</p>
+                                </div>
+                                <div class="mt-3 pt-2.5 border-t border-white/15 text-[11px] font-extrabold text-[#FFC830]">
+                                    • ล้างแผล • วัคซีน + เซรุ่ม RIG
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ATB Dosage Calculator -->
+                    <div class="local-card p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E] flex items-center gap-2">
+                                <i class="fa-solid fa-capsules text-[#F5A200]"></i> ATB Dosage Calculator (แผลสัตว์กัด)
+                            </h2>
+                            <span class="text-[11px] font-bold text-[#0D1B3E]/50">First-line: Amox/Clav</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">น้ำหนัก (kg)</label>
+                                <input type="number" id="input-atbWeight" oninput="calculateATB()" placeholder="kg" class="local-input w-full px-3.5 py-2.5 text-sm font-extrabold text-center">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">เลือกชนิดยาปฏิชีวนะ</label>
+                                <select id="select-atbDrug" onchange="calculateATB()" class="local-input w-full px-3.5 py-2.5 text-xs font-bold">
+                                    <option value="amox_clav">Amoxicillin/Clavulanate (First-line)</option>
+                                    <option value="amox">Amoxicillin (กรณีไม่มียาผสม)</option>
+                                    <option value="doxy">Doxycycline (ผู้ใหญ่แพ้ Penicillin)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button type="button" onclick="calculateATB()" class="w-full py-2.5 px-4 rounded-xl bg-[#0D1B3E] text-[#FFC830] text-xs font-extrabold hover:bg-[#162959] transition-colors">
+                                    คำนวณขนาดยา
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="atb-result-box" class="hidden mt-4"></div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB 4: PEDIATRIC EPI ================= -->
+                <div id="tab-pediatric-content" class="hidden space-y-5 animate-enter">
+                    <div class="local-card p-6">
+                        <div class="mb-4">
+                            <h2 class="text-base font-extrabold text-[#0D1B3E]">ตารางวัคซีนเด็กไทย (EPI & PIDST)</h2>
+                            <p class="text-xs text-[#0D1B3E]/60">เลือกช่วงวัยหรือกรอกอายุเพื่อตรวจสอบวัคซีนและอาการข้างเคียง</p>
+                        </div>
+
+                        <div id="pediatric-age-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+
+                        <div class="grid grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-[#FFFDF4] border border-[#0D1B3E]/12">
                             <div>
-                                <div class="h-24 rounded-2xl bg-white/10 flex items-center justify-center relative overflow-hidden mb-3">
-                                    <i class="fa-solid fa-hand text-5xl text-white/20"></i>
-                                    <div class="w-8 h-1 bg-red-500 rounded-full rotate-12 absolute"></div>
-                                    <i class="fa-solid fa-droplet text-red-500 text-base absolute top-7 left-1/2 anim-drop-1"></i>
-                                    <i class="fa-solid fa-droplet text-red-400 text-xs absolute top-6 left-[56%] anim-drop-2"></i>
-                                </div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-extrabold text-sm">แผลมีเลือดออก</span>
-                                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white">CAT III</span>
-                                </div>
-                                <p class="text-xs text-gray-300 leading-relaxed">กัด/ข่วนมีเลือดออก น้ำลายโดนเยื่อบุตา/ปาก</p>
+                                <label class="block text-[11px] font-bold text-[#0D1B3E]/70 mb-1">อายุ (ปี)</label>
+                                <input type="number" id="input-childYears" min="0" max="15" placeholder="0" class="local-input w-full px-3 py-2 text-sm font-extrabold text-center bg-white">
                             </div>
-                            <div class="mt-3 pt-2.5 border-t border-white/15 text-[11px] font-bold text-red-300">
-                                • ล้างแผล • วัคซีน + เซรุ่ม RIG
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#0D1B3E]/70 mb-1">อายุ (เดือน)</label>
+                                <input type="number" id="input-childMonths" min="0" max="11" placeholder="2" class="local-input w-full px-3 py-2 text-sm font-extrabold text-center bg-white">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" onclick="searchPediatricVaccine()" class="w-full py-2.5 px-3 rounded-xl bg-[#0D1B3E] text-[#FFC830] text-xs font-extrabold hover:bg-[#162959] transition-colors">
+                                    ค้นหาวัคซีน
+                                </button>
                             </div>
                         </div>
+
+                        <div id="pediatric-search-result"></div>
+                        <div id="pediatric-cards-list" class="mt-5 space-y-3"></div>
                     </div>
                 </div>
 
-                <!-- ATB Dosage Calculator -->
-                <div class="bento-card p-6">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#111315] flex items-center gap-2">
-                            <i class="fa-solid fa-capsules"></i> ATB Dosage Calculator (แผลสัตว์กัด)
-                        </h2>
-                        <span class="text-[11px] font-semibold text-gray-400">First-line: Amox/Clav</span>
+                <!-- References Footer Card -->
+                <div class="local-card p-5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B3E]/50 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-medical text-[#F5A200]"></i> แหล่งอ้างอิงทางคลินิก (References)
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <div class="sm:col-span-3">
-                            <label class="block text-xs font-bold text-gray-500 mb-1">น้ำหนัก (kg)</label>
-                            <input type="number" id="input-atbWeight" oninput="calculateATB()" placeholder="kg" class="modern-input w-full px-3.5 py-2.5 text-sm font-extrabold text-center">
-                        </div>
-                        <div class="sm:col-span-6">
-                            <label class="block text-xs font-bold text-gray-500 mb-1">เลือกชนิดยาปฏิชีวนะ</label>
-                            <select id="select-atbDrug" onchange="calculateATB()" class="modern-input w-full px-3.5 py-2.5 text-xs font-bold">
-                                <option value="amox_clav">Amoxicillin/Clavulanate (First-line)</option>
-                                <option value="amox">Amoxicillin (กรณีไม่มียาผสม)</option>
-                                <option value="doxy">Doxycycline (ผู้ใหญ่แพ้ Penicillin)</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-3">
-                            <button type="button" onclick="calculateATB()" class="w-full py-2.5 px-4 rounded-2xl bg-[#111315] text-white text-xs font-bold hover:bg-black transition-colors">
-                                คำนวณขนาดยา
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="atb-result-box" class="hidden mt-4"></div>
+                    <ul id="reference-list" class="space-y-1 text-xs text-[#0D1B3E]/80"></ul>
                 </div>
+
             </div>
+        </main>
 
-            <!-- ================= TAB 4: PEDIATRIC EPI ================= -->
-            <div id="tab-pediatric-content" class="hidden space-y-5 animate-enter">
-                <div class="bento-card p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h2 class="text-base font-extrabold text-[#111315]">ตารางวัคซีนเด็กไทย (EPI & PIDST)</h2>
-                            <p class="text-xs text-gray-500">เลือกช่วงวัยหรือกรอกอายุเพื่อตรวจสอบวัคซีนและอาการข้างเคียง</p>
-                        </div>
-                    </div>
+        <!-- Floating Bottom Navigator (Navy & Sun Yellow Theme) -->
+        <nav class="no-print fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-md bg-[#0D1B3E]/95 backdrop-blur-xl border border-white/15 rounded-[32px] px-3 py-2 shadow-[0_16px_36px_-6px_rgba(13,27,62,0.45)] flex items-center justify-between">
+            
+            <button id="nav-rabies" onclick="switchTab('rabies')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-[#FFC830] transition-all">
+                <i class="fa-solid fa-syringe text-base mb-0.5"></i>
+                <span class="text-[10px] font-extrabold">Rabies</span>
+            </button>
 
-                    <!-- Horizontal Pill Filter (Inspired by Gallery Filter Pills) -->
-                    <div id="pediatric-age-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+            <button id="nav-tetanus" onclick="switchTab('tetanus')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-white/55 hover:text-white transition-all">
+                <i class="fa-solid fa-shield-virus text-base mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Tetanus</span>
+            </button>
 
-                    <!-- Manual Age Input -->
-                    <div class="grid grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-[#F7F8FA] border border-gray-200/80">
-                        <div>
-                            <label class="block text-[11px] font-bold text-gray-500 mb-1">อายุ (ปี)</label>
-                            <input type="number" id="input-childYears" min="0" max="15" placeholder="0" class="modern-input w-full px-3 py-2 text-sm font-extrabold text-center bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-gray-500 mb-1">อายุ (เดือน)</label>
-                            <input type="number" id="input-childMonths" min="0" max="11" placeholder="2" class="modern-input w-full px-3 py-2 text-sm font-extrabold text-center bg-white">
-                        </div>
-                        <div class="flex items-end">
-                            <button type="button" onclick="searchPediatricVaccine()" class="w-full py-2.5 px-3 rounded-2xl bg-[#111315] text-white text-xs font-bold hover:bg-black transition-colors">
-                                ค้นหาวัคซีน
-                            </button>
-                        </div>
-                    </div>
+            <!-- Center Yellow Pin Action Button -->
+            <button onclick="downloadPDF()" title="ดาวน์โหลดใบนัด PDF" class="pulse-sun -mt-6 w-14 h-14 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform border-4 border-[#0D1B3E]">
+                <i class="fa-solid fa-file-pdf text-xl"></i>
+            </button>
 
-                    <div id="pediatric-search-result"></div>
+            <button id="nav-hbv" onclick="switchTab('hbv')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-white/55 hover:text-white transition-all">
+                <i class="fa-solid fa-vial-virus text-base mb-0.5"></i>
+                <span class="text-[10px] font-semibold">HBV</span>
+            </button>
 
-                    <!-- Clean Modern Schedule List -->
-                    <div id="pediatric-cards-list" class="mt-5 space-y-3"></div>
-                </div>
-            </div>
+            <button id="nav-pediatric" onclick="switchTab('pediatric')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-white/55 hover:text-white transition-all">
+                <i class="fa-solid fa-baby text-base mb-0.5"></i>
+                <span class="text-[10px] font-semibold">วัคซีนเด็ก</span>
+            </button>
 
-            <!-- References Footer Card -->
-            <div class="bento-card p-5">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-gray-400 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-book-medical"></i> แหล่งอ้างอิงทางคลินิก (References)
-                </div>
-                <ul id="reference-list" class="space-y-1 text-xs text-gray-600"></ul>
-            </div>
-
-        </div>
-    </main>
+        </nav>
+    </div>
 
     <!-- Live Slip Preview Modal -->
-    <div id="previewModal" class="hidden fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-enter">
-            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div id="previewModal" class="hidden fixed inset-0 z-[200] bg-[#0D1B3E]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-enter">
+            <div class="px-6 py-4 bg-[#0D1B3E] text-white flex items-center justify-between">
                 <div>
-                    <h3 class="font-extrabold text-base text-[#111315]">ตัวอย่างใบนัดก่อนพิมพ์ (A5 แนวนอน)</h3>
-                    <p class="text-xs text-gray-500">ตรวจสอบชื่อ-สกุล HN และวันนัดหมาย</p>
+                    <h3 class="font-extrabold text-base text-[#FFC830]">ตัวอย่างใบนัดก่อนพิมพ์ (A5 แนวนอน)</h3>
+                    <p class="text-xs text-white/75">ตรวจสอบชื่อ-สกุล HN และวันที่นัดหมาย</p>
                 </div>
-                <button onclick="toggleLivePreviewModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700">
+                <button onclick="toggleLivePreviewModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-[#FFC830] hover:text-[#0D1B3E] flex items-center justify-center text-white transition-colors">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="modal-preview-body" class="p-6 overflow-auto bg-gray-100 flex flex-col items-center gap-4"></div>
-            <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2.5 bg-white">
-                <button onclick="directBrowserPrint()" class="px-5 py-2.5 rounded-full border border-gray-300 text-xs font-bold text-[#111315] hover:bg-gray-50">
-                    <i class="fa-solid fa-print mr-1.5"></i> สั่งพิมพ์ตรง
+            <div id="modal-preview-body" class="p-6 overflow-auto bg-[#FFFDF4] flex flex-col items-center gap-4"></div>
+            <div class="px-6 py-4 border-t border-gray-200 flex flex-wrap justify-end gap-2.5 bg-white">
+                <button onclick="toggleLivePreviewModal(); downloadPNG();" class="px-4 py-2.5 rounded-full border border-[#0D1B3E] text-xs font-extrabold text-[#0D1B3E] hover:bg-[#FFFDF4]">
+                    <i class="fa-regular fa-image mr-1"></i> บันทึกภาพ PNG
                 </button>
-                <button onclick="toggleLivePreviewModal(); downloadPDF();" class="px-6 py-2.5 rounded-full bg-[#111315] text-white text-xs font-bold hover:bg-black">
-                    <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด PDF
+                <button onclick="directBrowserPrint()" class="px-5 py-2.5 rounded-full border border-[#0D1B3E] text-xs font-extrabold text-[#0D1B3E] hover:bg-[#FFFDF4]">
+                    <i class="fa-solid fa-print mr-1"></i> สั่งพิมพ์ตรง
+                </button>
+                <button onclick="toggleLivePreviewModal(); downloadPDF();" class="px-6 py-2.5 rounded-full bg-[#0D1B3E] text-[#FFC830] text-xs font-extrabold hover:bg-[#162959]">
+                    <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลด PDF
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Floating Bottom Navigator (Exact Structural Match to Reference Image) -->
-    <nav class="no-print fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-md bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-[32px] px-3 py-2 shadow-[0_14px_34px_-6px_rgba(17,19,21,0.18)] flex items-center justify-between">
-        
-        <button id="nav-rabies" onclick="switchTab('rabies')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-[#111315] transition-all">
-            <i class="fa-solid fa-syringe text-base mb-0.5"></i>
-            <span class="text-[10px] font-extrabold">Rabies</span>
-        </button>
-
-        <button id="nav-tetanus" onclick="switchTab('tetanus')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-gray-400 hover:text-[#111315] transition-all">
-            <i class="fa-solid fa-shield-virus text-base mb-0.5"></i>
-            <span class="text-[10px] font-semibold">Tetanus</span>
-        </button>
-
-        <!-- Center Prominent Circular Action Button -->
-        <button onclick="downloadPDF()" title="ดาวน์โหลดใบนัด PDF ทันที" class="pulse-black -mt-6 w-14 h-14 rounded-full bg-[#111315] text-white flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform border-4 border-white">
-            <i class="fa-solid fa-print text-lg"></i>
-        </button>
-
-        <button id="nav-hbv" onclick="switchTab('hbv')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-gray-400 hover:text-[#111315] transition-all">
-            <i class="fa-solid fa-vial-virus text-base mb-0.5"></i>
-            <span class="text-[10px] font-semibold">HBV</span>
-        </button>
-
-        <button id="nav-pediatric" onclick="switchTab('pediatric')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-gray-400 hover:text-[#111315] transition-all">
-            <i class="fa-solid fa-baby text-base mb-0.5"></i>
-            <span class="text-[10px] font-semibold">วัคซีนเด็ก</span>
-        </button>
-
-    </nav>
-
-    <!-- OFF-SCREEN PDF RENDER SANDBOX (Visible to html2canvas, invisible on screen) -->
-    <div id="pdf-render-sandbox"></div>
+    <!-- CAPTURE STAGE AT (0,0) BEHIND OPAQUE APP SHELL -->
+    <div id="pdf-capture-stage"></div>
 
     <script>
-        // Pure In-Memory State (Zero localStorage)
         const state = {
             activeTab: 'rabies',
             patientInfo: {
@@ -875,7 +852,6 @@
             return { se: 'ปวด บวม แดงบริเวณที่ฉีด หรือไข้ต่ำๆ', advice: 'ประคบเย็นบริเวณที่ฉีด ทานยาลดไข้เมื่อมีอาการ' };
         }
 
-        // Init
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('input-dayZero').value = state.patientInfo.dayZero;
             const todayThai = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -902,7 +878,6 @@
             updatePatientInfo();
         }
 
-        // Tab Switching
         function switchTab(tabName) {
             state.activeTab = tabName;
 
@@ -910,13 +885,13 @@
                 const btn = document.getElementById(`nav-${t}`);
                 const panel = document.getElementById(`tab-${t}-content`);
                 if (t === tabName) {
-                    btn.classList.remove('text-gray-400');
-                    btn.classList.add('text-[#111315]');
+                    btn.classList.remove('text-white/55');
+                    btn.classList.add('text-[#FFC830]');
                     btn.querySelector('span').classList.replace('font-semibold', 'font-extrabold');
                     if (panel) panel.classList.remove('hidden');
                 } else {
-                    btn.classList.add('text-gray-400');
-                    btn.classList.remove('text-[#111315]');
+                    btn.classList.add('text-white/55');
+                    btn.classList.remove('text-[#FFC830]');
                     btn.querySelector('span').classList.replace('font-extrabold', 'font-semibold');
                     if (panel) panel.classList.add('hidden');
                 }
@@ -937,9 +912,9 @@
                 sharedOptions.classList.add('hidden');
                 rabiesTools.classList.add('hidden');
                 heroQuickBtn.classList.add('hidden');
-                heroTitle.innerText = 'วัคซีนเด็ก (EPI)';
-                heroSub.innerText = 'ตารางสร้างเสริมภูมิคุ้มกันโรคตามช่วงวัย';
-                heroIcon.className = 'fa-solid fa-baby text-xl';
+                heroTitle.innerHTML = 'วัคซีนเด็ก,<br><span class="text-[#FFC830]">mapped.</span>';
+                heroSub.innerText = 'ตารางสร้างเสริมภูมิคุ้มกันโรคตามช่วงวัย (EPI & PIDST)';
+                heroIcon.className = 'fa-solid fa-baby text-lg';
             } else {
                 patientForm.classList.remove('hidden');
                 sharedOptions.classList.remove('hidden');
@@ -948,29 +923,28 @@
                 if (tabName === 'rabies') {
                     rabiesTools.classList.remove('hidden');
                     dualPrintCard.classList.remove('hidden');
-                    heroTitle.innerText = 'ใบนัด Rabies';
-                    heroSub.innerText = 'คำนวณวันนัดฉีดวัคซีนพิษสุนัขบ้า & เซรุ่ม ERIG';
-                    heroIcon.className = 'fa-solid fa-syringe text-xl';
+                    heroTitle.innerHTML = 'ใบนัด Rabies,<br><span class="text-[#FFC830]">mapped.</span>';
+                    heroSub.innerText = 'วางแผนวันนัดฉีดวัคซีนพิษสุนัขบ้า & คำนวณเซรุ่ม ERIG';
+                    heroIcon.className = 'fa-solid fa-syringe text-lg';
                 } else if (tabName === 'tetanus') {
                     rabiesTools.classList.add('hidden');
                     dualPrintCard.classList.remove('hidden');
-                    heroTitle.innerText = 'ใบนัด Tetanus';
+                    heroTitle.innerHTML = 'ใบนัด Tetanus,<br><span class="text-[#FFC830]">mapped.</span>';
                     heroSub.innerText = 'ประเมินบาดแผลและตารางฉีดวัคซีนบาดทะยัก (dT)';
-                    heroIcon.className = 'fa-solid fa-shield-virus text-xl';
+                    heroIcon.className = 'fa-solid fa-shield-virus text-lg';
                 } else if (tabName === 'hbv') {
                     rabiesTools.classList.add('hidden');
-                    dualPrintCard.classList.add('hidden');
-                    heroTitle.innerText = 'ใบนัด HBV';
+                    dualPrintCard.add('hidden');
+                    heroTitle.innerHTML = 'ใบนัด HBV,<br><span class="text-[#FFC830]">mapped.</span>';
                     heroSub.innerText = 'ตารางนัดฉีดวัคซีนป้องกันไวรัสตับอักเสบบี';
-                    heroIcon.className = 'fa-solid fa-vial-virus text-xl';
+                    heroIcon.className = 'fa-solid fa-vial-virus text-lg';
                 }
             }
 
-            updateHeroTelemetry();
+            updateHeroSummary();
             renderReferences();
         }
 
-        // Bento Condition Setters
         function setRVHistory(val) {
             state.rvHistory = val;
             ['none', 'less6m', 'more6m'].forEach(k => {
@@ -979,7 +953,7 @@
                 el.classList.toggle('inactive', k !== val);
             });
             renderRabiesPreview();
-            updateHeroTelemetry();
+            updateHeroSummary();
         }
 
         function setWoundType(val) {
@@ -987,14 +961,14 @@
             const cleanBtn = document.getElementById('wound-btn-clean');
             const dirtyBtn = document.getElementById('wound-btn-dirty');
             if (val === 'clean') {
-                cleanBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-[#111315] text-white shadow-xs transition-all';
-                dirtyBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-gray-600 hover:text-[#111315] transition-all';
+                cleanBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#0D1B3E] text-[#FFC830] shadow-xs transition-all';
+                dirtyBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-[#0D1B3E]/60 hover:text-[#0D1B3E] transition-all';
             } else {
-                dirtyBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-[#111315] text-white shadow-xs transition-all';
-                cleanBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-gray-600 hover:text-[#111315] transition-all';
+                dirtyBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#0D1B3E] text-[#FFC830] shadow-xs transition-all';
+                cleanBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-[#0D1B3E]/60 hover:text-[#0D1B3E] transition-all';
             }
             renderTetanusPreview();
-            updateHeroTelemetry();
+            updateHeroSummary();
         }
 
         function setDTHistory(val) {
@@ -1005,7 +979,7 @@
                 el.classList.toggle('inactive', k !== val);
             });
             renderTetanusPreview();
-            updateHeroTelemetry();
+            updateHeroSummary();
         }
 
         function setHBVHistory(val) {
@@ -1016,10 +990,9 @@
                 el.classList.toggle('inactive', k !== val);
             });
             renderHBVPreview();
-            updateHeroTelemetry();
+            updateHeroSummary();
         }
 
-        // Patient Info Sync
         function updatePatientInfo() {
             state.patientInfo.hn = document.getElementById('input-hn').value.trim();
             state.patientInfo.fullName = document.getElementById('input-fullName').value.trim();
@@ -1032,28 +1005,27 @@
             renderRabiesPreview();
             renderTetanusPreview();
             renderHBVPreview();
-            updateHeroTelemetry();
+            updateHeroSummary();
         }
 
-        function updateHeroTelemetry() {
-            const dosesEl = document.getElementById('stat-doses');
-            const nextDateEl = document.getElementById('stat-next-date');
-
+        function updateHeroSummary() {
+            const pill = document.getElementById('hero-summary-pill');
             if (state.activeTab === 'pediatric') {
-                dosesEl.innerText = '10 ช่วงวัย';
-                nextDateEl.innerText = 'EPI / PIDST';
+                pill.innerText = '10 ช่วงวัย • EPI / PIDST';
                 return;
             }
-
-            let data = state.activeTab === 'rabies' ? getRVScheduleData() :
-                       state.activeTab === 'tetanus' ? getDTScheduleData() : getHBVScheduleData();
-
-            const validDoses = data.schedule.filter(s => s.date && s.date !== '-');
-            dosesEl.innerText = validDoses.length > 0 ? `${validDoses.length} ครั้ง` : 'ไม่ต้องฉีด';
-            nextDateEl.innerText = validDoses.length > 1 ? validDoses[1].date : (validDoses[0]?.date || '-');
+            const data = state.activeTab === 'rabies' ? getRVScheduleData() :
+                         state.activeTab === 'tetanus' ? getDTScheduleData() : getHBVScheduleData();
+            const valid = data.schedule.filter(s => s.date && s.date !== '-');
+            if (valid.length === 0) {
+                pill.innerText = 'ไม่ต้องฉีดวัคซีนกระตุ้น';
+            } else if (valid.length === 1) {
+                pill.innerText = `1 เข็ม • ${valid[0].date}`;
+            } else {
+                pill.innerText = `${valid.length} เข็ม • ถัดไป ${valid[1].date}`;
+            }
         }
 
-        // Date Helpers (Safe Local Parsing)
         function parseLocalDate(dateStr) {
             if (!dateStr) return null;
             const [y, m, d] = dateStr.split('-').map(Number);
@@ -1077,7 +1049,6 @@
             return d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
         }
 
-        // Schedule Builders
         function getRVScheduleData() {
             const d0 = state.patientInfo.dayZero;
             const h = state.rvHistory;
@@ -1106,21 +1077,29 @@
             };
         }
 
+        function renderPinChips(schedule) {
+            return schedule.map((s, idx) => `
+                <div class="${idx === 0 ? 'bg-[#FFC830] text-[#0D1B3E]' : 'bg-white/10 text-white border border-white/15'} p-3 rounded-2xl relative">
+                    <div class="flex items-center justify-between text-[11px] font-extrabold opacity-80">
+                        <span>${s.day}</span>
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="text-xs font-extrabold mt-1">${s.date}</div>
+                </div>
+            `).join('');
+        }
+
         function renderRabiesPreview() {
             const { schedule, instructions } = getRVScheduleData();
             document.getElementById('rv-instructions').innerText = instructions;
-            document.getElementById('rv-schedule-chips').innerHTML = schedule.map((s, idx) => `
-                <div class="${idx === 0 ? 'bg-[#111315] text-white' : 'bg-white text-[#111315] border border-gray-200'} px-3.5 py-2 rounded-xl text-xs font-bold shadow-2xs">
-                    <span class="opacity-70 mr-1">${s.day}:</span> ${s.date}
-                </div>
-            `).join('');
+            document.getElementById('rv-schedule-chips').innerHTML = renderPinChips(schedule);
         }
 
         function calculateErig() {
             const w = parseFloat(document.getElementById('input-erigWeight').value);
             const box = document.getElementById('erig-result-box');
             if (isNaN(w) || w <= 0) {
-                box.innerHTML = `<span class="text-xs text-gray-400">กรอกน้ำหนักผู้ป่วยเพื่อคำนวณปริมาณเซรุ่มรอบแผล</span>`;
+                box.innerHTML = `<span class="text-xs text-[#0D1B3E]/50">กรอกน้ำหนักผู้ป่วยเพื่อคำนวณปริมาณเซรุ่มรอบแผล</span>`;
                 return;
             }
             let iu = w * 40;
@@ -1129,10 +1108,10 @@
             const ml = (iu / 200).toFixed(1);
             box.innerHTML = `
                 <div>
-                    <div class="text-[10px] font-bold text-gray-400 uppercase">ปริมาณเซรุ่ม ERIG</div>
-                    <div class="text-base font-extrabold text-red-600">${Math.round(iu)} IU <span class="text-gray-300 mx-1">|</span> ${ml} ml</div>
+                    <div class="text-[10px] font-extrabold text-[#0D1B3E]/50 uppercase">ปริมาณเซรุ่ม ERIG</div>
+                    <div class="text-base font-extrabold text-red-600">${Math.round(iu)} IU <span class="text-[#0D1B3E]/25 mx-1">|</span> ${ml} ml</div>
                 </div>
-                ${isMax ? '<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700">Max 3,000 IU</span>' : '<span class="text-[11px] font-semibold text-gray-500">ฉีดรอบแผล</span>'}
+                ${isMax ? '<span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-red-600 text-white">Max 3,000 IU</span>' : '<span class="text-[11px] font-bold text-[#0D1B3E]">ฉีดรอบแผล</span>'}
             `;
         }
 
@@ -1164,11 +1143,7 @@
         function renderTetanusPreview() {
             const { schedule, instructions } = getDTScheduleData();
             document.getElementById('dt-instructions').innerText = instructions;
-            document.getElementById('dt-schedule-chips').innerHTML = schedule.map((s, idx) => `
-                <div class="${idx === 0 ? 'bg-[#111315] text-white' : 'bg-white text-[#111315] border border-gray-200'} px-3.5 py-2 rounded-xl text-xs font-bold">
-                    <span class="opacity-70 mr-1">${s.day}:</span> ${s.date} ${s.note ? `(${s.note})` : ''}
-                </div>
-            `).join('');
+            document.getElementById('dt-schedule-chips').innerHTML = renderPinChips(schedule);
         }
 
         function getHBVScheduleData() {
@@ -1202,14 +1177,9 @@
         function renderHBVPreview() {
             const { schedule, instructions } = getHBVScheduleData();
             document.getElementById('hbv-instructions').innerText = instructions;
-            document.getElementById('hbv-schedule-chips').innerHTML = schedule.map((s, idx) => `
-                <div class="${idx === 0 ? 'bg-[#111315] text-white' : 'bg-white text-[#111315] border border-gray-200'} px-3.5 py-2 rounded-xl text-xs font-bold">
-                    <span class="opacity-70 mr-1">${s.day}:</span> ${s.date}
-                </div>
-            `).join('');
+            document.getElementById('hbv-schedule-chips').innerHTML = renderPinChips(schedule);
         }
 
-        // Wound Care Subform
         function toggleWoundCareForm() {
             const checked = document.getElementById('chk-woundCare').checked;
             const sub = document.getElementById('woundCare-subform');
@@ -1221,7 +1191,6 @@
             document.getElementById('input-woundOtherLoc').classList.toggle('hidden', !isOther);
         }
 
-        // ATB Calculator
         function calculateATB() {
             const w = parseFloat(document.getElementById('input-atbWeight').value);
             const drug = document.getElementById('select-atbDrug').value;
@@ -1255,27 +1224,26 @@
 
             box.classList.remove('hidden');
             box.innerHTML = `
-                <div class="p-4 rounded-2xl bg-[#111315] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-enter">
+                <div class="p-4 rounded-2xl bg-[#0D1B3E] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-enter">
                     <div>
-                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white">${res.badge}</span>
-                        <div class="font-bold text-sm mt-1.5">${res.name}</div>
-                        <div class="text-xs text-gray-300 mt-0.5">${res.sig}</div>
+                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFC830] text-[#0D1B3E]">${res.badge}</span>
+                        <div class="font-extrabold text-sm mt-1.5">${res.name}</div>
+                        <div class="text-xs text-white/75 mt-0.5">${res.sig}</div>
                     </div>
-                    <div class="sm:text-right shrink-0 bg-white/10 px-4 py-2.5 rounded-2xl">
-                        <div class="text-[10px] text-gray-300">ขนาดยาต่อครั้ง</div>
-                        <div class="text-xl font-extrabold text-white">${res.dose}</div>
+                    <div class="sm:text-right shrink-0 bg-white/10 px-4 py-2.5 rounded-2xl border border-white/15">
+                        <div class="text-[10px] text-white/70">ขนาดยาต่อครั้ง</div>
+                        <div class="text-xl font-extrabold text-[#FFC830]">${res.dose}</div>
                     </div>
                 </div>
             `;
         }
 
-        // Pediatric Pills & List
         function renderPediatricPills() {
             const container = document.getElementById('pediatric-age-pills');
             const pills = [{ id: 'all', label: 'ทั้งหมด' }, ...pediatricScheduleData.map(i => ({ id: i.id, label: i.label }))];
             container.innerHTML = pills.map(p => `
-                <button onclick="filterPediatricPill('${p.id}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                    state.selectedAgeFilter === p.id ? 'bg-[#111315] text-white shadow-xs' : 'bg-[#F4F5F7] text-gray-600 hover:bg-gray-200'
+                <button onclick="filterPediatricPill('${p.id}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition-all ${
+                    state.selectedAgeFilter === p.id ? 'bg-[#0D1B3E] text-[#FFC830] shadow-xs' : 'bg-[#FFFDF4] border border-[#0D1B3E]/15 text-[#0D1B3E]'
                 }">
                     ${p.label}
                 </button>
@@ -1295,12 +1263,12 @@
             const milestone = pediatricScheduleData.find(item => total <= item.maxMonths) || pediatricScheduleData[pediatricScheduleData.length - 1];
 
             document.getElementById('pediatric-search-result').innerHTML = `
-                <div class="mt-4 p-4 rounded-2xl bg-[#111315] text-white animate-enter">
-                    <div class="text-xs text-gray-400">ช่วงวัยที่ตรงกัน</div>
+                <div class="mt-4 p-4 rounded-2xl bg-[#0D1B3E] text-white animate-enter">
+                    <div class="text-xs text-[#FFC830] font-bold">ช่วงวัยที่ตรงกัน</div>
                     <div class="text-lg font-extrabold mt-0.5">${milestone.label}</div>
-                    <p class="text-xs text-gray-300 mt-1">${milestone.desc}</p>
+                    <p class="text-xs text-white/75 mt-1">${milestone.desc}</p>
                     <div class="flex flex-wrap gap-1.5 mt-3">
-                        ${milestone.vaccines.map(v => `<span class="px-3 py-1 rounded-full bg-white text-[#111315] text-xs font-bold">${v}</span>`).join('')}
+                        ${milestone.vaccines.map(v => `<span class="px-3 py-1 rounded-full bg-[#FFC830] text-[#0D1B3E] text-xs font-extrabold">${v}</span>`).join('')}
                     </div>
                 </div>
             `;
@@ -1313,19 +1281,19 @@
                 : pediatricScheduleData.filter(i => i.id === state.selectedAgeFilter);
 
             list.innerHTML = filtered.map(item => `
-                <div class="p-4 rounded-2xl bg-[#F7F8FA] border border-gray-200/80">
+                <div class="p-4 rounded-2xl bg-[#FFFDF4] border border-[#0D1B3E]/12">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="px-3 py-1 rounded-full bg-[#111315] text-white text-xs font-extrabold">${item.label}</span>
-                        <span class="text-[11px] text-gray-500">${item.desc}</span>
+                        <span class="px-3 py-1 rounded-full bg-[#0D1B3E] text-[#FFC830] text-xs font-extrabold">${item.label}</span>
+                        <span class="text-[11px] text-[#0D1B3E]/60 font-semibold">${item.desc}</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                         ${item.vaccines.map(v => {
                             const info = getVaccineInfo(v);
                             return `
-                                <div class="p-3 rounded-xl bg-white border border-gray-200/80">
-                                    <div class="font-bold text-xs text-[#111315]">${v}</div>
+                                <div class="p-3 rounded-xl bg-white border border-[#0D1B3E]/10">
+                                    <div class="font-extrabold text-xs text-[#0D1B3E]">${v}</div>
                                     <div class="text-[11px] text-red-600 mt-1"><strong>อาการข้างเคียง:</strong> ${info.se}</div>
-                                    <div class="text-[11px] text-gray-600 mt-0.5"><strong>คำแนะนำ:</strong> ${info.advice}</div>
+                                    <div class="text-[11px] text-[#0D1B3E]/75 mt-0.5"><strong>คำแนะนำ:</strong> ${info.advice}</div>
                                 </div>
                             `;
                         }).join('')}
@@ -1383,13 +1351,13 @@
             const checkWoundDate = formatDate(document.getElementById('input-checkWoundDate').value);
 
             return `
-                <div class="print-page flex flex-row bg-white text-black p-4 font-sarabun border border-gray-300" style="width: 210mm; height: 148mm; box-sizing: border-box; overflow: hidden;">
-                    <div class="flex flex-col h-full ${isWoundChecked ? 'w-[67%] pr-3.5 border-r border-dashed border-gray-500' : 'w-full'}">
+                <div class="slip-sheet" style="width: 794px; height: 559px; background: #FFFFFF; color: #000000; padding: 18px 22px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; display: flex; flex-direction: row; border: 1px solid #D1D5DB;">
+                    <div style="display: flex; flex-direction: column; height: 100%; ${isWoundChecked ? 'width: 67%; padding-right: 16px; border-right: 1.5px dashed #6B7280;' : 'width: 100%;'}">
                         
-                        <div class="text-center mb-1.5">
-                            <div class="text-[17px] font-bold leading-tight">โรงพยาบาลคอนสาร</div>
-                            <div class="text-[19px] font-bold leading-tight">ใบนัดฉีดวัคซีน ${title}</div>
-                            <div class="text-[12px] text-gray-800 mt-0.5">
+                        <div style="text-align: center; margin-bottom: 8px;">
+                            <div style="font-size: 18px; font-weight: 700; line-height: 1.2;">โรงพยาบาลคอนสาร</div>
+                            <div style="font-size: 20px; font-weight: 700; line-height: 1.2;">ใบนัดฉีดวัคซีน ${title}</div>
+                            <div style="font-size: 13px; color: #1F2937; margin-top: 2px;">
                                 ${isHBV ? '*** กรุณานำใบนัดมาด้วยทุกครั้ง เพื่อความต่อเนื่องของการรับวัคซีน ***' :
                                  (isRabies
                                   ? '*** วัคซีนชนิดนี้ มีบริการฉีดเฉพาะที่โรงพยาบาลเท่านั้น กรุณามาตามนัด ***'
@@ -1397,57 +1365,57 @@
                             </div>
                         </div>
 
-                        <div class="border border-black p-2 mb-2 rounded flex flex-row justify-between items-start text-[13.5px] leading-snug gap-2">
-                            <div class="flex-grow grid grid-cols-2 gap-y-1 gap-x-2">
-                                <div><span class="font-bold">ชื่อ-สกุล:</span> ${state.patientInfo.fullName || '........................................'}</div>
-                                <div><span class="font-bold">HN:</span> ${state.patientInfo.hn || '...........................'}</div>
-                                <div><span class="font-bold">วินิจฉัย (Dx):</span> ${state.patientInfo.diagnosis || '....................................'}</div>
-                                <div class="text-red-700"><span class="font-bold text-black">ประวัติแพ้ยา:</span> ${state.patientInfo.allergy || '-'}</div>
-                                <div><span class="font-bold">แพทย์ผู้ตรวจ:</span> ${state.patientInfo.doctorName || '....................................'}</div>
-                                <div><span class="font-bold">ผู้ออกใบนัด:</span> ${state.patientInfo.issuerName || '...........................'}</div>
+                        <div style="border: 1.5px solid #000000; padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; font-size: 14px; line-height: 1.45; gap: 8px;">
+                            <div style="flex-grow: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px;">
+                                <div><strong>ชื่อ-สกุล:</strong> ${state.patientInfo.fullName || '........................................'}</div>
+                                <div><strong>HN:</strong> ${state.patientInfo.hn || '...........................'}</div>
+                                <div><strong>วินิจฉัย (Dx):</strong> ${state.patientInfo.diagnosis || '....................................'}</div>
+                                <div style="color: #B91C1C;"><strong style="color: #000000;">ประวัติแพ้ยา:</strong> ${state.patientInfo.allergy || '-'}</div>
+                                <div><strong>แพทย์ผู้ตรวจ:</strong> ${state.patientInfo.doctorName || '....................................'}</div>
+                                <div><strong>ผู้ออกใบนัด:</strong> ${state.patientInfo.issuerName || '...........................'}</div>
                             </div>
-                            <div class="shrink-0 w-20 h-14 border border-dashed border-gray-500 flex items-center justify-center text-gray-500 text-[11px] text-center rounded">
+                            <div style="flex-shrink: 0; width: 84px; height: 58px; border: 1px dashed #6B7280; display: flex; align-items: center; justify-content: center; color: #6B7280; font-size: 11px; text-align: center; border-radius: 4px;">
                                 ติดสติ๊กเกอร์<br>(HN / AN)
                             </div>
                         </div>
 
-                        <div class="text-[13.5px] font-bold bg-gray-100 px-2.5 py-1 mb-1.5 rounded border border-black">
+                        <div style="font-size: 14px; font-weight: 700; background: #F3F4F6; padding: 5px 10px; margin-bottom: 8px; border-radius: 4px; border: 1px solid #000000;">
                             วิธีฉีด: ${instructions}
                         </div>
 
-                        <div class="flex-grow">
-                            <table class="w-full border-collapse border border-black text-[13.5px] text-center">
+                        <div style="flex-grow: 1;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: center;">
                                 <thead>
-                                    <tr class="bg-gray-100">
-                                        <th class="border border-black py-1 px-1">เข็มที่ / นัดหมาย</th>
-                                        <th class="border border-black py-1 px-1">วันที่นัดตาม ${isHBV ? 'แพทย์สั่ง' : 'CPG'}</th>
-                                        <th class="border border-black py-1 px-1">วันที่ฉีดจริง</th>
-                                        <th class="border border-black py-1 px-1">เวลา</th>
-                                        <th class="border border-black py-1 px-1 w-1/4">ผู้ฉีด / ลงชื่อ</th>
+                                    <tr style="background: #F3F4F6;">
+                                        <th style="border: 1px solid #000000; padding: 5px 4px;">เข็มที่ / นัดหมาย</th>
+                                        <th style="border: 1px solid #000000; padding: 5px 4px;">วันที่นัดตาม ${isHBV ? 'แพทย์สั่ง' : 'CPG'}</th>
+                                        <th style="border: 1px solid #000000; padding: 5px 4px;">วันที่ฉีดจริง</th>
+                                        <th style="border: 1px solid #000000; padding: 5px 4px;">เวลา</th>
+                                        <th style="border: 1px solid #000000; padding: 5px 4px; width: 24%;">ผู้ฉีด / ลงชื่อ</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     ${schedule.map(item => `
-                                        <tr class="h-7">
-                                            <td class="border border-black px-1 font-bold leading-tight">${item.day} ${item.note ? `<span class="text-[11px] font-normal block">(${item.note})</span>` : ''}</td>
-                                            <td class="border border-black px-1 font-semibold">${item.date}</td>
-                                            <td class="border border-black px-1"></td>
-                                            <td class="border border-black px-1"></td>
-                                            <td class="border border-black px-1"></td>
+                                        <tr style="height: 30px;">
+                                            <td style="border: 1px solid #000000; padding: 3px 4px; font-weight: 700;">${item.day} ${item.note ? `<span style="font-size: 11px; font-weight: 400; display: block;">(${item.note})</span>` : ''}</td>
+                                            <td style="border: 1px solid #000000; padding: 3px 4px; font-weight: 600;">${item.date}</td>
+                                            <td style="border: 1px solid #000000; padding: 3px 4px;"></td>
+                                            <td style="border: 1px solid #000000; padding: 3px 4px;"></td>
+                                            <td style="border: 1px solid #000000; padding: 3px 4px;"></td>
                                         </tr>
                                     `).join('')}
                                     ${Array(Math.max(0, 4 - schedule.length)).fill(0).map(() => `
-                                        <tr class="h-7">
-                                            <td class="border border-black px-1"></td><td class="border border-black px-1"></td><td class="border border-black px-1"></td><td class="border border-black px-1"></td><td class="border border-black px-1"></td>
+                                        <tr style="height: 30px;">
+                                            <td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td>
                                         </tr>
                                     `).join('')}
                                 </tbody>
                             </table>
                         </div>
 
-                        <div class="mt-1.5 text-[12.5px] bg-gray-50 p-1.5 rounded border border-gray-400 leading-tight">
-                            <p class="font-bold">คำแนะนำ:</p>
-                            <ul class="list-disc pl-5">
+                        <div style="margin-top: 8px; font-size: 13px; background: #F9FAFB; padding: 6px 10px; border-radius: 4px; border: 1px solid #9CA3AF; line-height: 1.35;">
+                            <div style="font-weight: 700;">คำแนะนำ:</div>
+                            <ul style="margin: 2px 0 0 18px; padding: 0;">
                                 <li>กรุณานำใบนัดและบัตรประจำตัวประชาชนมาด้วยทุกครั้ง</li>
                                 <li>หากมีไข้สูง ปวดบวมแดงบริเวณที่ฉีดมาก หายใจเหนื่อยหอบ ให้รีบมาพบแพทย์</li>
                                 ${isRabies ? '<li>งดดื่มเครื่องดื่มแอลกอฮอล์ระหว่างรับวัคซีนพิษสุนัขบ้า</li>' : ''}
@@ -1456,25 +1424,25 @@
                     </div>
 
                     ${isWoundChecked ? `
-                        <div class="w-[33%] pl-3.5 flex flex-col h-full">
-                            <div class="text-[17px] font-bold text-center mb-2 border-b-2 border-black pb-1">
+                        <div style="width: 33%; padding-left: 16px; display: flex; flex-direction: column; height: 100%;">
+                            <div style="font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 10px; border-bottom: 2px solid #000000; padding-bottom: 4px;">
                                 ใบนัดทำแผล
                             </div>
-                            <div class="flex-grow space-y-2 text-[13.5px] leading-snug">
-                                <div class="p-2 border border-black rounded">
-                                    <p><span class="font-bold">นัดทำแผลวันละ:</span> ${woundTimes} ครั้ง</p>
-                                    <p class="mt-1"><span class="font-bold">สถานที่ทำแผล:</span><br>${woundLocText}</p>
+                            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.4;">
+                                <div style="padding: 8px; border: 1px solid #000000; border-radius: 4px;">
+                                    <div><strong>นัดทำแผลวันละ:</strong> ${woundTimes} ครั้ง</div>
+                                    <div style="margin-top: 4px;"><strong>สถานที่ทำแผล:</strong><br>${woundLocText}</div>
                                 </div>
-                                <div class="p-2 border border-black rounded">
-                                    <p><span class="font-bold">วันที่นัดตัดไหม:</span><br>${sutureDate || 'ไม่มีเย็บแผล / ไม่ระบุ'}</p>
+                                <div style="padding: 8px; border: 1px solid #000000; border-radius: 4px;">
+                                    <div><strong>วันที่นัดตัดไหม:</strong><br>${sutureDate || 'ไม่มีเย็บแผล / ไม่ระบุ'}</div>
                                 </div>
-                                <div class="p-2 border border-black rounded">
-                                    <p><span class="font-bold">นัดแพทย์ดูแผล:</span><br>${checkWoundDate || 'ตามดุลยพินิจแพทย์'}</p>
+                                <div style="padding: 8px; border: 1px solid #000000; border-radius: 4px;">
+                                    <div><strong>นัดแพทย์ดูแผล:</strong><br>${checkWoundDate || 'ตามดุลยพินิจแพทย์'}</div>
                                 </div>
                             </div>
-                            <div class="mt-2 text-[12px] p-2 border border-gray-400 rounded bg-gray-50 leading-tight">
-                                <p class="font-bold mb-1">การดูแลแผลเบื้องต้น:</p>
-                                <ul class="list-disc pl-4 space-y-0.5">
+                            <div style="margin-top: 8px; font-size: 12.5px; padding: 8px; border: 1px solid #9CA3AF; border-radius: 4px; background: #F9FAFB; line-height: 1.35;">
+                                <div style="font-weight: 700; margin-bottom: 2px;">การดูแลแผลเบื้องต้น:</div>
+                                <ul style="margin: 0 0 0 16px; padding: 0;">
                                     <li>ระวังอย่าให้แผลโดนน้ำจนกว่าจะตัดไหม</li>
                                     <li>หากแผลบวมแดง ร้อน มีหนอง หรือมีไข้สูง ให้รีบมาพบแพทย์ทันที</li>
                                 </ul>
@@ -1485,90 +1453,124 @@
             `;
         }
 
-        function buildSandboxPages() {
+        function buildCaptureStage() {
             const activeType = state.activeTab === 'pediatric' ? 'rabies' : state.activeTab;
             const printBoth = document.getElementById('chk-printBoth').checked && activeType !== 'hbv';
             const pages = printBoth ? ['rabies', 'tetanus'] : [activeType];
 
-            const sandbox = document.getElementById('pdf-render-sandbox');
-            sandbox.innerHTML = pages.map((type, idx) => `
-                <div class="print-page-wrapper">
+            const stage = document.getElementById('pdf-capture-stage');
+            stage.innerHTML = pages.map((type, idx) => `
+                <div class="${idx < pages.length - 1 ? 'print-page-break' : ''}">
                     ${generatePrintHTML(type)}
-                    ${idx < pages.length - 1 ? '<div class="html2pdf__page-break"></div>' : ''}
                 </div>
             `).join('');
 
-            return { sandbox, pages, printBoth, activeType };
+            return { stage, pages, printBoth, activeType };
         }
 
-        // Preview Modal
         function toggleLivePreviewModal() {
             const modal = document.getElementById('previewModal');
             if (modal.classList.contains('hidden')) {
-                const { sandbox } = buildSandboxPages();
-                document.getElementById('modal-preview-body').innerHTML = sandbox.innerHTML;
+                const { stage } = buildCaptureStage();
+                document.getElementById('modal-preview-body').innerHTML = stage.innerHTML;
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
             }
         }
 
-        function updateLiveSlipPreview() {
-            if (!document.getElementById('previewModal').classList.contains('hidden')) {
-                const { sandbox } = buildSandboxPages();
-                document.getElementById('modal-preview-body').innerHTML = sandbox.innerHTML;
-            }
-        }
-
-        // Direct Browser Print
         function directBrowserPrint() {
-            buildSandboxPages();
+            buildCaptureStage();
             setTimeout(() => {
                 window.print();
             }, 250);
         }
 
-        // Fixed & Reliable PDF Download
+        // Direct html2canvas + jsPDF Engine (Solves White Page Issue 100%)
         async function downloadPDF() {
-            if (!window.html2pdf) {
-                alert('กำลังโหลดไลบรารีสร้าง PDF กรุณารอสักครู่แล้วกดอีกครั้ง');
+            if (!window.html2canvas || !window.jspdf) {
+                alert('กำลังโหลดเครื่องมือสร้าง PDF กรุณารอสักครู่แล้วกดอีกครั้ง');
                 return;
             }
 
             const overlay = document.getElementById('downloadOverlay');
+            document.getElementById('overlay-title').innerText = 'กำลังสร้างใบนัด PDF...';
             overlay.classList.remove('hidden');
 
             try {
-                const { sandbox, printBoth, activeType } = buildSandboxPages();
+                const { stage, printBoth, activeType } = buildCaptureStage();
                 if (document.fonts && document.fonts.ready) {
                     await document.fonts.ready;
                 }
+                await new Promise(r => setTimeout(r, 250));
 
-                await new Promise(resolve => setTimeout(resolve, 350));
+                const sheets = stage.querySelectorAll('.slip-sheet');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a5'
+                });
+
+                for (let i = 0; i < sheets.length; i++) {
+                    const canvas = await window.html2canvas(sheets[i], {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#FFFFFF',
+                        width: 794,
+                        height: 559,
+                        scrollX: 0,
+                        scrollY: 0
+                    });
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                    if (i > 0) pdf.addPage('a5', 'landscape');
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 148);
+                }
 
                 const label = printBoth ? 'Rabies_Tetanus' : activeType.toUpperCase();
                 const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
-                const opt = {
-                    margin: 0,
-                    filename: `ใบนัด_${label}${patientTag}.pdf`,
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true,
-                        logging: false,
-                        scrollX: 0,
-                        scrollY: 0,
-                        windowWidth: 794
-                    },
-                    jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' },
-                    pagebreak: { mode: ['css', 'legacy'] }
-                };
-
-                await window.html2pdf().set(opt).from(sandbox).save();
+                pdf.save(`ใบนัด_${label}${patientTag}.pdf`);
             } catch (err) {
-                console.error('PDF Error:', err);
-                alert('ไม่สามารถสร้างไฟล์ PDF อัตโนมัติได้ ระบบจะเปิดหน้าต่างสั่งพิมพ์ให้แทน');
+                console.error('PDF Generation Error:', err);
+                alert('เกิดข้อผิดพลาดในการสร้าง PDF ระบบจะเปิดหน้าต่างสั่งพิมพ์ให้แทน');
                 window.print();
+            } finally {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Export High-Res PNG Slip
+        async function downloadPNG() {
+            if (!window.html2canvas) return;
+            const overlay = document.getElementById('downloadOverlay');
+            document.getElementById('overlay-title').innerText = 'กำลังสร้างรูปภาพใบนัด PNG...';
+            overlay.classList.remove('hidden');
+
+            try {
+                const { stage, activeType } = buildCaptureStage();
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                await new Promise(r => setTimeout(r, 200));
+
+                const sheets = stage.querySelectorAll('.slip-sheet');
+                for (let i = 0; i < sheets.length; i++) {
+                    const canvas = await window.html2canvas(sheets[i], {
+                        scale: 2.5,
+                        useCORS: true,
+                        backgroundColor: '#FFFFFF',
+                        width: 794,
+                        height: 559,
+                        scrollX: 0,
+                        scrollY: 0
+                    });
+                    const link = document.createElement('a');
+                    const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
+                    link.download = `ใบนัด_${activeType.toUpperCase()}${patientTag}_${i + 1}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }
             } finally {
                 overlay.classList.add('hidden');
             }
