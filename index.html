@@ -8,7 +8,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -16,7 +16,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- html2canvas & jsPDF (Direct Engine - Prevents Blank White PDF) -->
+    <!-- html2canvas & jsPDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -40,7 +40,7 @@
 
         .font-sarabun { font-family: 'Sarabun', sans-serif !important; }
 
-        /* Architectural Blueprint Grid Pattern (Inspired by Image 2) */
+        /* Architectural Blueprint Grid Pattern */
         .navy-blueprint {
             background-color: var(--navy);
             background-image: 
@@ -61,7 +61,7 @@
         .local-card {
             background: #FFFFFF;
             border: 1.5px solid rgba(13, 27, 62, 0.1);
-            border-radius: 26px;
+            border-radius: 24px;
             box-shadow: 0 10px 25px -10px rgba(13, 27, 62, 0.08);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
         }
@@ -71,7 +71,7 @@
         }
 
         .route-tile {
-            border-radius: 22px;
+            border-radius: 20px;
             transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             cursor: pointer;
             position: relative;
@@ -98,7 +98,7 @@
         .local-input {
             background-color: var(--cream);
             border: 1.5px solid rgba(13, 27, 62, 0.14);
-            border-radius: 14px;
+            border-radius: 13px;
             color: var(--navy);
             transition: all 0.2s ease;
         }
@@ -109,10 +109,10 @@
             outline: none;
         }
 
-        /* Pin Drop & Route Animations */
+        /* Animations */
         @keyframes pinBounce {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
+            50% { transform: translateY(-5px); }
         }
         .animate-pin {
             animation: pinBounce 2.2s ease-in-out infinite;
@@ -128,7 +128,7 @@
         }
 
         @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(12px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-enter {
@@ -167,18 +167,17 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* CRITICAL FIX FOR BLANK PDF: Render at (0,0) behind opaque main wrapper */
+        /* Capture Stage at (0,0) behind opaque app shell */
         #pdf-capture-stage {
             position: fixed;
             top: 0;
             left: 0;
-            width: 794px; /* Exact 210mm at 96dpi */
+            width: 794px;
             background: #FFFFFF;
             z-index: -50;
             pointer-events: none;
         }
 
-        /* Opaque App Shell sits above #pdf-capture-stage */
         #app-shell {
             position: relative;
             z-index: 10;
@@ -210,13 +209,14 @@
     </div>
 
     <!-- OPAQUE APP SHELL -->
-    <div id="app-shell" class="cream-grid pb-28 lg:pb-10">
+    <div id="app-shell" class="cream-grid pb-28 lg:pb-12">
         
-        <!-- Top Brand Header (Inspired by "loqal" Logo & Pin Emblem) -->
+        <!-- Top Brand Header + Desktop Tab Navigation -->
         <header class="no-print sticky top-0 z-40 bg-[#0D1B3E] text-white border-b border-white/10 shadow-md">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <!-- Custom Pin Logo Mark from Image 2 -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 shrink-0">
                     <div class="w-10 h-10 rounded-2xl bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shadow-sm">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2C7.58 2 4 5.58 4 10c0 5.25 8 12 8 12s8-6.75 8-12c0-4.42-3.58-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/>
@@ -227,11 +227,28 @@
                             <span class="font-extrabold text-lg tracking-tight text-white">QUIC<span class="text-[#FFC830]">up</span></span>
                             <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-[#FFC830]">KHONSAN</span>
                         </div>
-                        <p class="text-[11px] text-white/70 leading-none">ระบบใบนัดฉีดวัคซีน & CPG โรงพยาบาลคอนสาร</p>
+                        <p class="text-[11px] text-white/70 leading-none hidden sm:block">ระบบใบนัดฉีดวัคซีน & CPG โรงพยาบาลคอนสาร</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2.5">
+                <!-- Desktop Horizontal Pill Navigation (Prevents Bottom Bar Overlap on PC) -->
+                <nav class="hidden lg:flex items-center bg-white/10 p-1 rounded-full border border-white/10">
+                    <button id="desk-nav-rabies" onclick="switchTab('rabies')" class="desk-nav-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#FFC830] text-[#0D1B3E] transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-syringe"></i> ใบนัด Rabies (SPEEDA™)
+                    </button>
+                    <button id="desk-nav-tetanus" onclick="switchTab('tetanus')" class="desk-nav-btn px-4 py-1.5 rounded-full text-xs font-bold text-white/75 hover:text-white transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-shield-virus"></i> ใบนัด Tetanus (dT)
+                    </button>
+                    <button id="desk-nav-hbv" onclick="switchTab('hbv')" class="desk-nav-btn px-4 py-1.5 rounded-full text-xs font-bold text-white/75 hover:text-white transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-vial-virus"></i> ใบนัด HBV
+                    </button>
+                    <button id="desk-nav-pediatric" onclick="switchTab('pediatric')" class="desk-nav-btn px-4 py-1.5 rounded-full text-xs font-bold text-white/75 hover:text-white transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-baby"></i> ตารางวัคซีนเด็ก (EPI)
+                    </button>
+                </nav>
+
+                <!-- Right Date & Reset -->
+                <div class="flex items-center gap-2.5 shrink-0">
                     <div class="hidden sm:flex items-center gap-2 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#FFC830]">
                         <i class="fa-regular fa-calendar"></i>
                         <span id="header-thai-date">วันนี้</span>
@@ -243,16 +260,15 @@
             </div>
         </header>
 
-        <!-- Main Workspace Grid -->
-        <main class="no-print max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Main Responsive 12-Column Grid Workspace -->
+        <main class="no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
-            <!-- Left Column: Navy Blueprint Hero Banner + Patient Info -->
-            <div class="lg:col-span-5 space-y-5">
+            <!-- Left Column (Sticky on Desktop so Patient Form + Hero Stay Visible Together) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
                 
-                <!-- Hero Blueprint Card (Inspired by "Your block, mapped." Banner) -->
-                <div class="navy-blueprint rounded-[28px] p-6 text-white relative overflow-hidden shadow-xl border border-white/10">
-                    <!-- Decorative Yellow Route Vector -->
-                    <svg class="absolute right-0 bottom-0 w-44 h-44 opacity-25 pointer-events-none" viewBox="0 0 160 160" fill="none">
+                <!-- Hero Blueprint Card -->
+                <div class="navy-blueprint rounded-[26px] p-5 sm:p-6 text-white relative overflow-hidden shadow-xl border border-white/10">
+                    <svg class="absolute right-0 bottom-0 w-40 h-40 opacity-25 pointer-events-none" viewBox="0 0 160 160" fill="none">
                         <path d="M20 140 H80 Q100 140 100 120 V60" stroke="#FFC830" stroke-width="5" stroke-linecap="round"/>
                         <circle cx="20" cy="140" r="6" fill="#FFC830"/>
                         <circle cx="100" cy="48" r="14" stroke="#FFC830" stroke-width="5"/>
@@ -263,22 +279,21 @@
                         <span class="inline-flex items-center gap-1.5 bg-[#FFC830] text-[#0D1B3E] text-[11px] font-extrabold px-3 py-1 rounded-full">
                             <i class="fa-solid fa-location-dot"></i> KHONSAN HOSPITAL
                         </span>
-                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-[#FFC830] animate-pin">
-                            <i id="hero-icon" class="fa-solid fa-syringe text-lg"></i>
+                        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#FFC830] animate-pin">
+                            <i id="hero-icon" class="fa-solid fa-syringe text-base"></i>
                         </div>
                     </div>
 
                     <div class="relative z-10">
-                        <h1 id="hero-title" class="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-tight text-white">
-                            ใบนัด Rabies,<br><span class="text-[#FFC830]">mapped.</span>
+                        <h1 id="hero-title" class="text-2xl font-extrabold tracking-tight leading-tight text-white">
+                            ใบนัด Rabies,<br><span class="text-[#FFC830]">SPEEDA™ mapped.</span>
                         </h1>
-                        <p id="hero-subtitle" class="text-xs text-white/75 mt-1.5">
-                            วางแผนวันนัดฉีดวัคซีนพิษสุนัขบ้า & คำนวณเซรุ่ม ERIG
+                        <p id="hero-subtitle" class="text-xs text-white/75 mt-1">
+                            บัตรนัดฉีดวัคซีนป้องกันโรคพิษสุนัขบ้า & คำนวณเซรุ่ม ERIG
                         </p>
                     </div>
 
-                    <!-- Floating White Pill Action Bar (Like "2 min walk ->" in Image 2) -->
-                    <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-2 relative z-10">
+                    <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between gap-2 relative z-10">
                         <div>
                             <div class="text-[10px] uppercase tracking-wider text-white/60 font-bold">แผนการฉีด / นัดถัดไป</div>
                             <div class="text-sm font-extrabold text-[#FFC830]" id="hero-summary-pill">4 เข็ม • เริ่มวันนี้</div>
@@ -293,9 +308,9 @@
                 </div>
 
                 <!-- Patient Information Card -->
-                <div id="patient-form-container" class="local-card p-6 space-y-4 animate-enter">
-                    <div class="flex items-center justify-between border-b border-[#0D1B3E]/10 pb-3">
-                        <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E] flex items-center gap-2">
+                <div id="patient-form-container" class="local-card p-5 sm:p-6 space-y-3.5 animate-enter">
+                    <div class="flex items-center justify-between border-b border-[#0D1B3E]/10 pb-2.5">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B3E] flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#F5A200]"></span> ข้อมูลผู้ป่วย (Patient Info)
                         </h2>
                         <span class="text-[11px] font-semibold text-[#0D1B3E]/50">เว้นว่างแปะสติ๊กเกอร์ได้</span>
@@ -304,31 +319,31 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">HN / AN</label>
-                            <input type="text" id="input-hn" oninput="updatePatientInfo()" placeholder="ระบุ HN" class="local-input w-full px-3.5 py-2.5 text-sm font-bold">
+                            <input type="text" id="input-hn" oninput="updatePatientInfo()" placeholder="ระบุ HN" class="local-input w-full px-3 py-2 text-sm font-bold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">วันที่เข็มแรก (Day 0)</label>
-                            <input type="date" id="input-dayZero" onchange="updatePatientInfo()" class="local-input w-full px-3.5 py-2.5 text-sm font-bold">
+                            <input type="date" id="input-dayZero" onchange="updatePatientInfo()" class="local-input w-full px-3 py-2 text-sm font-bold">
                         </div>
                         <div class="col-span-2">
                             <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">ชื่อ - นามสกุลผู้ป่วย</label>
-                            <input type="text" id="input-fullName" oninput="updatePatientInfo()" placeholder="ชื่อ-นามสกุล (หรือเว้นว่างแปะสติ๊กเกอร์)" class="local-input w-full px-3.5 py-2.5 text-sm font-bold">
+                            <input type="text" id="input-fullName" oninput="updatePatientInfo()" placeholder="ชื่อ-นามสกุล (หรือเว้นว่างแปะสติ๊กเกอร์)" class="local-input w-full px-3 py-2 text-sm font-bold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">การวินิจฉัย (Dx)</label>
-                            <input type="text" id="input-diagnosis" oninput="updatePatientInfo()" placeholder="เช่น Dog bite" class="local-input w-full px-3.5 py-2.5 text-sm">
+                            <input type="text" id="input-diagnosis" oninput="updatePatientInfo()" placeholder="เช่น Dog bite" class="local-input w-full px-3 py-2 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-red-600 mb-1">ประวัติแพ้ยา</label>
-                            <input type="text" id="input-allergy" oninput="updatePatientInfo()" placeholder="ไม่มี (เว้นว่าง)" class="local-input w-full px-3.5 py-2.5 text-sm border-red-200 focus:border-red-500">
+                            <input type="text" id="input-allergy" oninput="updatePatientInfo()" placeholder="ไม่มี (เว้นว่าง)" class="local-input w-full px-3 py-2 text-sm border-red-200 focus:border-red-500">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">แพทย์ผู้ตรวจ</label>
-                            <input type="text" id="input-doctorName" oninput="updatePatientInfo()" placeholder="นพ./พญ...." class="local-input w-full px-3.5 py-2.5 text-sm">
+                            <input type="text" id="input-doctorName" oninput="updatePatientInfo()" placeholder="นพ./พญ...." class="local-input w-full px-3 py-2 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-[#0D1B3E]/70 mb-1">ผู้ออกใบนัด</label>
-                            <input type="text" id="input-issuerName" oninput="updatePatientInfo()" placeholder="พยาบาลผู้ตรวจ" class="local-input w-full px-3.5 py-2.5 text-sm">
+                            <input type="text" id="input-issuerName" oninput="updatePatientInfo()" placeholder="พยาบาลผู้ตรวจ" class="local-input w-full px-3 py-2 text-sm">
                         </div>
                     </div>
                 </div>
@@ -340,53 +355,56 @@
                 <!-- ================= TAB 1: RABIES ================= -->
                 <div id="tab-rabies-content" class="space-y-5 animate-enter">
                     <div class="local-card p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E]">
-                                เลือกประวัติการรับวัคซีนพิษสุนัขบ้า
-                            </h3>
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFC830]/30 text-[#0D1B3E]">Speeda ID</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0D1B3E]">
+                                    บัตรนัดฉีด SPEEDA™ • วัคซีนป้องกันโรคพิษสุนัขบ้า
+                                </h3>
+                                <p class="text-xs text-[#0D1B3E]/60 mt-0.5">เลือกประวัติการรับวัคซีนเพื่อคำนวณวันนัดอัตโนมัติ</p>
+                            </div>
+                            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#FFC830] text-[#0D1B3E]">SPEEDA™ ID</span>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div onclick="setRVHistory('none')" id="rv-tile-none" class="route-tile active p-4 flex flex-col justify-between min-h-[118px]">
+                            <div onclick="setRVHistory('none')" id="rv-tile-none" class="route-tile active p-4 flex flex-col justify-between min-h-[112px]">
                                 <div class="flex items-center justify-between">
                                     <span class="w-8 h-8 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center font-extrabold text-xs">4</span>
                                     <span class="text-[11px] font-bold opacity-75">ครบชุด</span>
                                 </div>
-                                <div class="mt-3">
+                                <div class="mt-2.5">
                                     <div class="font-extrabold text-sm">ไม่เคยรับ / ไม่ครบ</div>
                                     <div class="text-[11px] opacity-75 mt-0.5">Day 0, 3, 7, 28</div>
                                 </div>
                             </div>
 
-                            <div onclick="setRVHistory('less6m')" id="rv-tile-less6m" class="route-tile inactive p-4 flex flex-col justify-between min-h-[118px]">
+                            <div onclick="setRVHistory('less6m')" id="rv-tile-less6m" class="route-tile inactive p-4 flex flex-col justify-between min-h-[112px]">
                                 <div class="flex items-center justify-between">
                                     <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center font-extrabold text-xs">1</span>
                                     <span class="text-[11px] font-bold opacity-60">กระตุ้น</span>
                                 </div>
-                                <div class="mt-3">
+                                <div class="mt-2.5">
                                     <div class="font-extrabold text-sm">เคยรับครบ &le; 6 เดือน</div>
                                     <div class="text-[11px] opacity-70 mt-0.5">Booster Day 0</div>
                                 </div>
                             </div>
 
-                            <div onclick="setRVHistory('more6m')" id="rv-tile-more6m" class="route-tile inactive p-4 flex flex-col justify-between min-h-[118px]">
+                            <div onclick="setRVHistory('more6m')" id="rv-tile-more6m" class="route-tile inactive p-4 flex flex-col justify-between min-h-[112px]">
                                 <div class="flex items-center justify-between">
                                     <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#FFC830] flex items-center justify-center font-extrabold text-xs">2</span>
                                     <span class="text-[11px] font-bold opacity-60">กระตุ้น</span>
                                 </div>
-                                <div class="mt-3">
+                                <div class="mt-2.5">
                                     <div class="font-extrabold text-sm">เคยรับครบ &gt; 6 เดือน</div>
                                     <div class="text-[11px] opacity-70 mt-0.5">Booster Day 0, 3</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Mapped Route Timeline (Inspired by Yellow Pin Path in Image 2) -->
+                        <!-- Mapped Route Timeline -->
                         <div class="mt-5 p-4 rounded-2xl navy-blueprint text-white">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC830]">
-                                    <i class="fa-solid fa-route mr-1"></i> เส้นทางนัดหมายฉีดวัคซีน
+                                    <i class="fa-solid fa-route mr-1"></i> เส้นทางนัดหมายฉีดวัคซีน SPEEDA™
                                 </span>
                                 <span id="rv-instructions" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full text-white">
                                     วิธีฉีด: -
@@ -576,7 +594,7 @@
                         </div>
                     </div>
 
-                    <!-- Action Buttons: Preview, Save PNG, Direct Print, Download PDF -->
+                    <!-- Action Buttons -->
                     <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="toggleLivePreviewModal()" class="px-4 py-3 rounded-full bg-[#FFFDF4] border border-[#0D1B3E]/20 hover:border-[#0D1B3E] text-[#0D1B3E] text-xs font-extrabold transition-colors flex items-center gap-1.5">
@@ -748,8 +766,8 @@
             </div>
         </main>
 
-        <!-- Floating Bottom Navigator (Navy & Sun Yellow Theme) -->
-        <nav class="no-print fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-md bg-[#0D1B3E]/95 backdrop-blur-xl border border-white/15 rounded-[32px] px-3 py-2 shadow-[0_16px_36px_-6px_rgba(13,27,62,0.45)] flex items-center justify-between">
+        <!-- Mobile/Tablet Only Floating Bottom Navigator (Hidden on Desktop lg:hidden) -->
+        <nav class="no-print lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-md bg-[#0D1B3E]/95 backdrop-blur-xl border border-white/15 rounded-[32px] px-3 py-2 shadow-[0_16px_36px_-6px_rgba(13,27,62,0.45)] flex items-center justify-between">
             
             <button id="nav-rabies" onclick="switchTab('rabies')" class="nav-item flex flex-col items-center justify-center w-16 py-1 text-[#FFC830] transition-all">
                 <i class="fa-solid fa-syringe text-base mb-0.5"></i>
@@ -761,7 +779,6 @@
                 <span class="text-[10px] font-semibold">Tetanus</span>
             </button>
 
-            <!-- Center Yellow Pin Action Button -->
             <button onclick="downloadPDF()" title="ดาวน์โหลดใบนัด PDF" class="pulse-sun -mt-6 w-14 h-14 rounded-full bg-[#FFC830] text-[#0D1B3E] flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform border-4 border-[#0D1B3E]">
                 <i class="fa-solid fa-file-pdf text-xl"></i>
             </button>
@@ -882,17 +899,31 @@
             state.activeTab = tabName;
 
             ['rabies', 'tetanus', 'hbv', 'pediatric'].forEach(t => {
+                // Mobile Bottom Nav
                 const btn = document.getElementById(`nav-${t}`);
+                // Desktop Top Nav
+                const deskBtn = document.getElementById(`desk-nav-${t}`);
                 const panel = document.getElementById(`tab-${t}-content`);
+
                 if (t === tabName) {
-                    btn.classList.remove('text-white/55');
-                    btn.classList.add('text-[#FFC830]');
-                    btn.querySelector('span').classList.replace('font-semibold', 'font-extrabold');
+                    if (btn) {
+                        btn.classList.remove('text-white/55');
+                        btn.classList.add('text-[#FFC830]');
+                        btn.querySelector('span').classList.replace('font-semibold', 'font-extrabold');
+                    }
+                    if (deskBtn) {
+                        deskBtn.className = 'desk-nav-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#FFC830] text-[#0D1B3E] transition-all flex items-center gap-2 shadow-xs';
+                    }
                     if (panel) panel.classList.remove('hidden');
                 } else {
-                    btn.classList.add('text-white/55');
-                    btn.classList.remove('text-[#FFC830]');
-                    btn.querySelector('span').classList.replace('font-extrabold', 'font-semibold');
+                    if (btn) {
+                        btn.classList.add('text-white/55');
+                        btn.classList.remove('text-[#FFC830]');
+                        btn.querySelector('span').classList.replace('font-extrabold', 'font-semibold');
+                    }
+                    if (deskBtn) {
+                        deskBtn.className = 'desk-nav-btn px-4 py-1.5 rounded-full text-xs font-bold text-white/75 hover:text-white transition-all flex items-center gap-2';
+                    }
                     if (panel) panel.classList.add('hidden');
                 }
             });
@@ -912,9 +943,9 @@
                 sharedOptions.classList.add('hidden');
                 rabiesTools.classList.add('hidden');
                 heroQuickBtn.classList.add('hidden');
-                heroTitle.innerHTML = 'วัคซีนเด็ก,<br><span class="text-[#FFC830]">mapped.</span>';
+                heroTitle.innerHTML = 'วัคซีนเด็ก,<br><span class="text-[#FFC830]">EPI mapped.</span>';
                 heroSub.innerText = 'ตารางสร้างเสริมภูมิคุ้มกันโรคตามช่วงวัย (EPI & PIDST)';
-                heroIcon.className = 'fa-solid fa-baby text-lg';
+                heroIcon.className = 'fa-solid fa-baby text-base';
             } else {
                 patientForm.classList.remove('hidden');
                 sharedOptions.classList.remove('hidden');
@@ -923,21 +954,21 @@
                 if (tabName === 'rabies') {
                     rabiesTools.classList.remove('hidden');
                     dualPrintCard.classList.remove('hidden');
-                    heroTitle.innerHTML = 'ใบนัด Rabies,<br><span class="text-[#FFC830]">mapped.</span>';
-                    heroSub.innerText = 'วางแผนวันนัดฉีดวัคซีนพิษสุนัขบ้า & คำนวณเซรุ่ม ERIG';
-                    heroIcon.className = 'fa-solid fa-syringe text-lg';
+                    heroTitle.innerHTML = 'ใบนัด Rabies,<br><span class="text-[#FFC830]">SPEEDA™ mapped.</span>';
+                    heroSub.innerText = 'บัตรนัดฉีดวัคซีนป้องกันโรคพิษสุนัขบ้า & คำนวณเซรุ่ม ERIG';
+                    heroIcon.className = 'fa-solid fa-syringe text-base';
                 } else if (tabName === 'tetanus') {
                     rabiesTools.classList.add('hidden');
                     dualPrintCard.classList.remove('hidden');
-                    heroTitle.innerHTML = 'ใบนัด Tetanus,<br><span class="text-[#FFC830]">mapped.</span>';
+                    heroTitle.innerHTML = 'ใบนัด Tetanus,<br><span class="text-[#FFC830]">dT mapped.</span>';
                     heroSub.innerText = 'ประเมินบาดแผลและตารางฉีดวัคซีนบาดทะยัก (dT)';
-                    heroIcon.className = 'fa-solid fa-shield-virus text-lg';
+                    heroIcon.className = 'fa-solid fa-shield-virus text-base';
                 } else if (tabName === 'hbv') {
                     rabiesTools.classList.add('hidden');
-                    dualPrintCard.add('hidden');
+                    dualPrintCard.classList.add('hidden');
                     heroTitle.innerHTML = 'ใบนัด HBV,<br><span class="text-[#FFC830]">mapped.</span>';
                     heroSub.innerText = 'ตารางนัดฉีดวัคซีนป้องกันไวรัสตับอักเสบบี';
-                    heroIcon.className = 'fa-solid fa-vial-virus text-lg';
+                    heroIcon.className = 'fa-solid fa-vial-virus text-base';
                 }
             }
 
@@ -1324,7 +1355,7 @@
             document.getElementById('reference-list').innerHTML = (refs[state.activeTab] || []).map(r => `<li>• ${r}</li>`).join('');
         }
 
-        // ================= A5 LANDSCAPE SLIP BUILDER =================
+        // ================= A5 LANDSCAPE SLIP BUILDER (WITH SPEEDA™ HEADER) =================
         function generatePrintHTML(type) {
             const isRabies = type === 'rabies';
             const isHBV = type === 'hbv';
@@ -1332,13 +1363,13 @@
             let scheduleData, title;
             if (isHBV) {
                 scheduleData = getHBVScheduleData();
-                title = 'ไวรัสตับอักเสบบี (HBV)';
+                title = 'ใบนัดฉีดวัคซีน ไวรัสตับอักเสบบี (HBV)';
             } else if (isRabies) {
                 scheduleData = getRVScheduleData();
-                title = 'พิษสุนัขบ้า (Rabies - Speeda)';
+                title = 'บัตรนัดฉีดวัคซีนป้องกันโรคพิษสุนัขบ้า';
             } else {
                 scheduleData = getDTScheduleData();
-                title = 'บาดทะยัก (Tetanus - dT)';
+                title = 'ใบนัดฉีดวัคซีน บาดทะยัก (Tetanus - dT)';
             }
 
             const { schedule, instructions } = scheduleData;
@@ -1351,22 +1382,35 @@
             const checkWoundDate = formatDate(document.getElementById('input-checkWoundDate').value);
 
             return `
-                <div class="slip-sheet" style="width: 794px; height: 559px; background: #FFFFFF; color: #000000; padding: 18px 22px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; display: flex; flex-direction: row; border: 1px solid #D1D5DB;">
+                <div class="slip-sheet" style="width: 794px; height: 559px; background: #FFFFFF; color: #000000; padding: 14px 20px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; display: flex; flex-direction: row; border: 1px solid #D1D5DB;">
                     <div style="display: flex; flex-direction: column; height: 100%; ${isWoundChecked ? 'width: 67%; padding-right: 16px; border-right: 1.5px dashed #6B7280;' : 'width: 100%;'}">
                         
-                        <div style="text-align: center; margin-bottom: 8px;">
-                            <div style="font-size: 18px; font-weight: 700; line-height: 1.2;">โรงพยาบาลคอนสาร</div>
-                            <div style="font-size: 20px; font-weight: 700; line-height: 1.2;">ใบนัดฉีดวัคซีน ${title}</div>
-                            <div style="font-size: 13px; color: #1F2937; margin-top: 2px;">
-                                ${isHBV ? '*** กรุณานำใบนัดมาด้วยทุกครั้ง เพื่อความต่อเนื่องของการรับวัคซีน ***' :
-                                 (isRabies
-                                  ? '*** วัคซีนชนิดนี้ มีบริการฉีดเฉพาะที่โรงพยาบาลเท่านั้น กรุณามาตามนัด ***'
-                                  : '*** วัคซีนชนิดนี้ สามารถนำใบนัดไปฉีดที่สถานพยาบาลใกล้บ้านได้ ***')}
+                        <!-- Header Section (Includes Official SPEEDA™ Card Title for Rabies) -->
+                        ${isRabies ? `
+                            <div style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 7px;">
+                                <div style="text-align: left;">
+                                    <div style="font-size: 16px; font-weight: 800; color: #0D1B3E;">โรงพยาบาลคอนสาร</div>
+                                    <div style="font-size: 11.5px; color: #1F2937;">*** มีบริการฉีดเฉพาะที่โรงพยาบาลเท่านั้น กรุณามาตามนัด ***</div>
+                                </div>
+                                <div style="text-align: right; line-height: 1.1;">
+                                    <div style="font-size: 13px; font-weight: 800; color: #111827;">บัตรนัดฉีด</div>
+                                    <div style="font-size: 23px; font-weight: 800; font-style: italic; letter-spacing: 0.5px; color: #0D1B3E;">SPEEDA<sup style="font-size: 10px; font-style: normal; margin-left: 2px;">TM</sup></div>
+                                    <div style="font-size: 13px; font-weight: 800; color: #111827;">บัตรนัดฉีดวัคซีนป้องกันโรคพิษสุนัขบ้า</div>
+                                </div>
                             </div>
-                        </div>
+                        ` : `
+                            <div style="text-align: center; margin-bottom: 8px;">
+                                <div style="font-size: 18px; font-weight: 700; line-height: 1.2;">โรงพยาบาลคอนสาร</div>
+                                <div style="font-size: 20px; font-weight: 700; line-height: 1.2;">${title}</div>
+                                <div style="font-size: 13px; color: #1F2937; margin-top: 2px;">
+                                    ${isHBV ? '*** กรุณานำใบนัดมาด้วยทุกครั้ง เพื่อความต่อเนื่องของการรับวัคซีน ***'
+                                            : '*** วัคซีนชนิดนี้ สามารถนำใบนัดไปฉีดที่สถานพยาบาลใกล้บ้านได้ ***'}
+                                </div>
+                            </div>
+                        `}
 
-                        <div style="border: 1.5px solid #000000; padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; font-size: 14px; line-height: 1.45; gap: 8px;">
-                            <div style="flex-grow: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px;">
+                        <div style="border: 1.5px solid #000000; padding: 7px 10px; margin-bottom: 7px; border-radius: 6px; display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; font-size: 13.5px; line-height: 1.4; gap: 8px;">
+                            <div style="flex-grow: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px;">
                                 <div><strong>ชื่อ-สกุล:</strong> ${state.patientInfo.fullName || '........................................'}</div>
                                 <div><strong>HN:</strong> ${state.patientInfo.hn || '...........................'}</div>
                                 <div><strong>วินิจฉัย (Dx):</strong> ${state.patientInfo.diagnosis || '....................................'}</div>
@@ -1374,38 +1418,38 @@
                                 <div><strong>แพทย์ผู้ตรวจ:</strong> ${state.patientInfo.doctorName || '....................................'}</div>
                                 <div><strong>ผู้ออกใบนัด:</strong> ${state.patientInfo.issuerName || '...........................'}</div>
                             </div>
-                            <div style="flex-shrink: 0; width: 84px; height: 58px; border: 1px dashed #6B7280; display: flex; align-items: center; justify-content: center; color: #6B7280; font-size: 11px; text-align: center; border-radius: 4px;">
+                            <div style="flex-shrink: 0; width: 84px; height: 56px; border: 1px dashed #6B7280; display: flex; align-items: center; justify-content: center; color: #6B7280; font-size: 11px; text-align: center; border-radius: 4px;">
                                 ติดสติ๊กเกอร์<br>(HN / AN)
                             </div>
                         </div>
 
-                        <div style="font-size: 14px; font-weight: 700; background: #F3F4F6; padding: 5px 10px; margin-bottom: 8px; border-radius: 4px; border: 1px solid #000000;">
+                        <div style="font-size: 13.5px; font-weight: 700; background: #F3F4F6; padding: 4px 10px; margin-bottom: 7px; border-radius: 4px; border: 1px solid #000000;">
                             วิธีฉีด: ${instructions}
                         </div>
 
                         <div style="flex-grow: 1;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: center;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: center;">
                                 <thead>
                                     <tr style="background: #F3F4F6;">
-                                        <th style="border: 1px solid #000000; padding: 5px 4px;">เข็มที่ / นัดหมาย</th>
-                                        <th style="border: 1px solid #000000; padding: 5px 4px;">วันที่นัดตาม ${isHBV ? 'แพทย์สั่ง' : 'CPG'}</th>
-                                        <th style="border: 1px solid #000000; padding: 5px 4px;">วันที่ฉีดจริง</th>
-                                        <th style="border: 1px solid #000000; padding: 5px 4px;">เวลา</th>
-                                        <th style="border: 1px solid #000000; padding: 5px 4px; width: 24%;">ผู้ฉีด / ลงชื่อ</th>
+                                        <th style="border: 1px solid #000000; padding: 4px;">เข็มที่ / นัดหมาย</th>
+                                        <th style="border: 1px solid #000000; padding: 4px;">วันที่นัดตาม ${isHBV ? 'แพทย์สั่ง' : 'CPG'}</th>
+                                        <th style="border: 1px solid #000000; padding: 4px;">วันที่ฉีดจริง</th>
+                                        <th style="border: 1px solid #000000; padding: 4px;">เวลา</th>
+                                        <th style="border: 1px solid #000000; padding: 4px; width: 24%;">ผู้ฉีด / ลงชื่อ</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     ${schedule.map(item => `
-                                        <tr style="height: 30px;">
-                                            <td style="border: 1px solid #000000; padding: 3px 4px; font-weight: 700;">${item.day} ${item.note ? `<span style="font-size: 11px; font-weight: 400; display: block;">(${item.note})</span>` : ''}</td>
-                                            <td style="border: 1px solid #000000; padding: 3px 4px; font-weight: 600;">${item.date}</td>
-                                            <td style="border: 1px solid #000000; padding: 3px 4px;"></td>
-                                            <td style="border: 1px solid #000000; padding: 3px 4px;"></td>
-                                            <td style="border: 1px solid #000000; padding: 3px 4px;"></td>
+                                        <tr style="height: 29px;">
+                                            <td style="border: 1px solid #000000; padding: 2px 4px; font-weight: 700;">${item.day} ${item.note ? `<span style="font-size: 11px; font-weight: 400; display: block;">(${item.note})</span>` : ''}</td>
+                                            <td style="border: 1px solid #000000; padding: 2px 4px; font-weight: 600;">${item.date}</td>
+                                            <td style="border: 1px solid #000000; padding: 2px 4px;"></td>
+                                            <td style="border: 1px solid #000000; padding: 2px 4px;"></td>
+                                            <td style="border: 1px solid #000000; padding: 2px 4px;"></td>
                                         </tr>
                                     `).join('')}
                                     ${Array(Math.max(0, 4 - schedule.length)).fill(0).map(() => `
-                                        <tr style="height: 30px;">
+                                        <tr style="height: 29px;">
                                             <td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td><td style="border: 1px solid #000000;"></td>
                                         </tr>
                                     `).join('')}
@@ -1413,12 +1457,12 @@
                             </table>
                         </div>
 
-                        <div style="margin-top: 8px; font-size: 13px; background: #F9FAFB; padding: 6px 10px; border-radius: 4px; border: 1px solid #9CA3AF; line-height: 1.35;">
+                        <div style="margin-top: 7px; font-size: 12.5px; background: #F9FAFB; padding: 5px 10px; border-radius: 4px; border: 1px solid #9CA3AF; line-height: 1.35;">
                             <div style="font-weight: 700;">คำแนะนำ:</div>
                             <ul style="margin: 2px 0 0 18px; padding: 0;">
-                                <li>กรุณานำใบนัดและบัตรประจำตัวประชาชนมาด้วยทุกครั้ง</li>
+                                <li>กรุณานำบัตรนัดและบัตรประจำตัวประชาชนมาด้วยทุกครั้ง</li>
                                 <li>หากมีไข้สูง ปวดบวมแดงบริเวณที่ฉีดมาก หายใจเหนื่อยหอบ ให้รีบมาพบแพทย์</li>
-                                ${isRabies ? '<li>งดดื่มเครื่องดื่มแอลกอฮอล์ระหว่างรับวัคซีนพิษสุนัขบ้า</li>' : ''}
+                                ${isRabies ? '<li>งดดื่มเครื่องดื่มแอลกอฮอล์ระหว่างรับวัคซีนป้องกันโรคพิษสุนัขบ้า (SPEEDA™)</li>' : ''}
                             </ul>
                         </div>
                     </div>
@@ -1486,7 +1530,6 @@
             }, 250);
         }
 
-        // Direct html2canvas + jsPDF Engine (Solves White Page Issue 100%)
         async function downloadPDF() {
             if (!window.html2canvas || !window.jspdf) {
                 alert('กำลังโหลดเครื่องมือสร้าง PDF กรุณารอสักครู่แล้วกดอีกครั้ง');
@@ -1528,7 +1571,7 @@
                     pdf.addImage(imgData, 'JPEG', 0, 0, 210, 148);
                 }
 
-                const label = printBoth ? 'Rabies_Tetanus' : activeType.toUpperCase();
+                const label = printBoth ? 'Rabies_SPEEDA_Tetanus' : (activeType === 'rabies' ? 'Rabies_SPEEDA' : activeType.toUpperCase());
                 const patientTag = state.patientInfo.fullName ? `_${state.patientInfo.fullName.replace(/\s+/g, '_')}` : '';
                 pdf.save(`ใบนัด_${label}${patientTag}.pdf`);
             } catch (err) {
@@ -1540,7 +1583,6 @@
             }
         }
 
-        // Export High-Res PNG Slip
         async function downloadPNG() {
             if (!window.html2canvas) return;
             const overlay = document.getElementById('downloadOverlay');
